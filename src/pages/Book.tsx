@@ -51,7 +51,11 @@ import {
   ENABLE_GST,
   SESSION_TAX_RATE,
 } from "@/lib/pricing";
-import { SHOW_PUBLIC_RATING_AND_SESSIONS } from "@/lib/featureFlags";
+import {
+  fetchPractitionerRatingSummary,
+  getRatingDisplayInfo,
+  type PractitionerRatingSummary,
+} from "@/lib/reviewsApi";
 import { getPublicSpacesByPin, type PartnerSpace } from "@/lib/locationApi";
 import { parseSpaceSchedule } from "@/lib/spacesApi";
 import AuraBookingCalendar from "@/components/aura/AuraBookingCalendar";
@@ -112,6 +116,7 @@ const Book = () => {
   const [practitioners, setPractitioners] = useState<Practitioner[]>([]);
   const [selectedPractitioner, setSelectedPractitioner] = useState<Practitioner | null>(null);
   const [loadingPractitioner, setLoadingPractitioner] = useState<boolean>(Boolean(practitionerSlug));
+  const [practitionerRatingSummary, setPractitionerRatingSummary] = useState<PractitionerRatingSummary | null>(null);
   const [services, setServices] = useState<Service[]>([]);
 
   // Form selections
@@ -177,6 +182,22 @@ const Book = () => {
       })
       .catch((err) => console.error("Failed to load practitioners list:", err));
   }, [practitionerSlug]);
+
+  // Load practitioner rating & review summary dynamically
+  useEffect(() => {
+    if (!selectedPractitioner?.id) {
+      setPractitionerRatingSummary(null);
+      return;
+    }
+    let cancelled = false;
+    fetchPractitionerRatingSummary(selectedPractitioner.id, selectedPractitioner.rating)
+      .then((summary) => {
+        if (!cancelled) setPractitionerRatingSummary(summary);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedPractitioner?.id, selectedPractitioner?.rating]);
 
   // Load services this practitioner offers (resets selection on practitioner change)
   useEffect(() => {
@@ -709,21 +730,30 @@ const Book = () => {
                   <div>
                     <h3 className="font-display text-xl text-foreground">{selectedPractitioner?.name}</h3>
                     <p className="text-xs text-muted-foreground mt-0.5">{selectedPractitioner?.craft} · {selectedPractitioner?.city}</p>
-                    {SHOW_PUBLIC_RATING_AND_SESSIONS && (
-                      <div className="flex items-center gap-1.5 text-xs text-accent mt-1">
-                        <Star className="size-3.5 fill-accent" />
-                        <span className="font-semibold">
-                          {selectedPractitioner?.rating && selectedPractitioner.rating > 0
-                            ? selectedPractitioner.rating.toFixed(1)
-                            : "New Guide"}
-                        </span>
-                        {selectedPractitioner?.sessions != null && selectedPractitioner.sessions > 0 && (
-                          <span className="text-muted-foreground">
-                            ({selectedPractitioner.sessions} completed session{selectedPractitioner.sessions === 1 ? "" : "s"})
-                          </span>
-                        )}
-                      </div>
-                    )}
+                    {(() => {
+                      const ratingInfo = getRatingDisplayInfo(
+                        selectedPractitioner?.rating,
+                        practitionerRatingSummary ?? undefined
+                      );
+                      if (!ratingInfo.hasRatingOrReviews) return null;
+                      return (
+                        <div className="flex items-center gap-1.5 text-xs text-accent mt-1">
+                          {ratingInfo.averageRating > 0 && (
+                            <>
+                              <Star className="size-3.5 fill-accent" />
+                              <span className="font-semibold">
+                                {ratingInfo.averageRating.toFixed(1)}
+                              </span>
+                            </>
+                          )}
+                          {ratingInfo.reviewCount > 0 && (
+                            <span className="text-muted-foreground">
+                              ({ratingInfo.reviewCount} {ratingInfo.reviewCount === 1 ? "review" : "reviews"})
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </section>
