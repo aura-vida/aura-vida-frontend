@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Star, MapPin, Search, ArrowUpRight, FileText, Loader2, Settings, UserCheck, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,11 @@ import { listPractitioners, type Practitioner } from "@/lib/practitionersApi";
 import { listPublishedBlogs, type Blog } from "@/lib/blogsApi";
 import { getMyAppointments } from "@/lib/usersApi";
 import { getWhatsappLink } from "@/lib/whatsapp";
-import { SHOW_PUBLIC_RATING_AND_SESSIONS } from "@/lib/featureFlags";
+import {
+  fetchPractitionerRatingSummary,
+  getRatingDisplayInfo,
+  type PractitionerRatingSummary,
+} from "@/lib/reviewsApi";
 import { useAuth } from "@/hooks/useAuth";
 import p1 from "@/assets/practitioner-1.jpg";
 import p2 from "@/assets/practitioner-2.jpg";
@@ -77,6 +81,16 @@ const Practitioners = () => {
   const [isLoadingInitial, setIsLoadingInitial] = useState<boolean>(true);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [publishedBlogs, setPublishedBlogs] = useState<Blog[]>([]);
+  const [ratingSummaries, setRatingSummaries] = useState<Record<string, PractitionerRatingSummary>>({});
+  const fetchedReviewIdsRef = useRef<Set<string>>(new Set());
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
   const [searchParams, setSearchParams] = useSearchParams();
   const cityFilter = searchParams.get("city") || "";
   const craftFilter = searchParams.get("craft") || "";
@@ -238,6 +252,31 @@ const Practitioners = () => {
     return visible.slice(0, 3);
   }, [visible, showAll, query, isPractitioner, cityFilter]);
 
+  useEffect(() => {
+    const missing = displayedPeople.filter(
+      (p): p is Practitioner & { id: string } => Boolean(p.id) && !fetchedReviewIdsRef.current.has(p.id!)
+    );
+    if (missing.length === 0) return;
+
+    missing.forEach((p) => fetchedReviewIdsRef.current.add(p.id));
+
+    Promise.all(
+      missing.map(async (p) => {
+        const summary = await fetchPractitionerRatingSummary(p.id, p.rating);
+        return [p.id, summary] as const;
+      })
+    ).then((entries) => {
+      if (!isMountedRef.current) return;
+      setRatingSummaries((prev) => {
+        const next = { ...prev };
+        for (const [id, summary] of entries) {
+          next[id] = summary;
+        }
+        return next;
+      });
+    });
+  }, [displayedPeople]);
+
   return (
   <section id="practitioners" className="bg-background py-24 lg:py-32">
     <div className="max-w-[1500px] mx-auto px-6 lg:px-12">
@@ -383,7 +422,13 @@ const Practitioners = () => {
             </div>
           )}
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-            {displayedPeople.map((p) => (
+            {displayedPeople.map((p) => {
+              const ratingInfo = getRatingDisplayInfo(
+                p.rating,
+                p.id ? ratingSummaries[p.id] : undefined
+              );
+
+              return (
               <Dialog key={p.slug}>
                 <article className="group bg-card rounded-[2rem] overflow-hidden border border-border shadow-soft hover:shadow-elegant transition-smooth">
                   <DialogTrigger asChild>
@@ -400,7 +445,7 @@ const Practitioners = () => {
                   </DialogTrigger>
                   <div className="p-7">
                     <div className="flex items-start justify-between gap-3">
-                      <div>
+                      <div className="min-w-0">
                         <DialogTrigger asChild>
                           <button type="button" className="text-left">
                             <h3 className="font-display text-2xl text-foreground hover:underline underline-offset-4">{p.name}</h3>
@@ -408,15 +453,17 @@ const Practitioners = () => {
                         </DialogTrigger>
                         <div className="text-sm text-muted-foreground mt-1">{p.craft}</div>
                       </div>
-                      {SHOW_PUBLIC_RATING_AND_SESSIONS && (
-                        <div className="flex items-center gap-1.5 text-xs shrink-0">
-                          <div className="flex items-center gap-1 bg-accent/10 text-accent font-semibold px-2 py-0.5 rounded-full border border-accent/20">
-                            <Star className="size-3.5 fill-accent text-accent" />
-                            <span>{p.rating && p.rating > 0 ? p.rating.toFixed(1) : "New"}</span>
-                          </div>
-                          {p.sessions != null && p.sessions > 0 && (
-                            <span className="text-muted-foreground text-[11px]">
-                              ({p.sessions} session{p.sessions === 1 ? "" : "s"})
+                      {ratingInfo.hasRatingOrReviews && (
+                        <div className="flex items-center gap-1.5 text-xs shrink-0 pt-1">
+                          {ratingInfo.averageRating > 0 && (
+                            <div className="flex items-center gap-1 bg-accent/10 text-accent font-semibold px-2 py-0.5 rounded-full border border-accent/20">
+                              <Star className="size-3.5 fill-accent text-accent" />
+                              <span>{ratingInfo.averageRating.toFixed(1)}</span>
+                            </div>
+                          )}
+                          {ratingInfo.reviewCount > 0 && (
+                            <span className="text-muted-foreground text-[11px] whitespace-nowrap">
+                              ({ratingInfo.reviewCount} {ratingInfo.reviewCount === 1 ? "review" : "reviews"})
                             </span>
                           )}
                         </div>
@@ -502,15 +549,20 @@ const Practitioners = () => {
                           <DialogTitle className="font-display text-3xl text-foreground">{p.name}</DialogTitle>
                           <DialogDescription className="text-base text-muted-foreground mt-0.5">{p.craft}</DialogDescription>
                         </div>
-                        {SHOW_PUBLIC_RATING_AND_SESSIONS && (
+                        {ratingInfo.hasRatingOrReviews && (
                           <div className="flex items-center gap-1.5 text-sm shrink-0 bg-secondary px-3 py-1 rounded-full border border-border/60">
-                            <Star className="size-3.5 fill-accent text-accent" />
-                            <span className="font-semibold text-foreground">
-                              {p.rating && p.rating > 0 ? p.rating.toFixed(1) : "New Guide"}
-                            </span>
-                            {p.sessions != null && p.sessions > 0 && (
+                            {ratingInfo.averageRating > 0 && (
+                              <>
+                                <Star className="size-3.5 fill-accent text-accent" />
+                                <span className="font-semibold text-foreground">
+                                  {ratingInfo.averageRating.toFixed(1)}
+                                </span>
+                              </>
+                            )}
+                            {ratingInfo.reviewCount > 0 && (
                               <span className="text-xs text-muted-foreground">
-                                · {p.sessions} completed session{p.sessions === 1 ? "" : "s"}
+                                {ratingInfo.averageRating > 0 ? "· " : ""}
+                                {ratingInfo.reviewCount} {ratingInfo.reviewCount === 1 ? "review" : "reviews"}
                               </span>
                             )}
                           </div>
@@ -688,7 +740,8 @@ const Practitioners = () => {
                   ) : null}
                 </DialogContent>
               </Dialog>
-            ))}
+              );
+            })}
           </div>
         </>
       )}

@@ -108,9 +108,15 @@ export default function SettingsPage() {
 
     const handleBaseSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const trimmedName = fullName.trim();
+        const trimmedPhone = phone.trim();
+        if (!trimmedName) {
+            toast.error("Full name is required");
+            return;
+        }
         setSavingBase(true);
         try {
-            await updateMe({ full_name: fullName, phone });
+            await updateMe({ full_name: trimmedName, phone: trimmedPhone });
             toast.success("Personal details updated");
             window.location.reload(); // Refresh to ensure context updates everywhere
         } catch (err: any) {
