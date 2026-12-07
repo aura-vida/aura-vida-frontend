@@ -97,6 +97,17 @@ export default function ArticleDetail() {
     ? Math.max(1, Math.round(blog.content.split(/\s+/).length / 200))
     : 3;
 
+  const renderInlineText = (text: string) =>
+    text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+      part.startsWith("**") && part.endsWith("**") ? (
+        <strong key={idx} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      ) : (
+        part
+      )
+    );
+
   if (loading) {
     return (
       <main className="min-h-screen bg-background">
@@ -253,7 +264,7 @@ export default function ArticleDetail() {
                   <span className="flex items-center justify-center size-6 rounded-full bg-primary/10 text-primary text-xs font-semibold shrink-0 mt-0.5">
                     {numMatch[1]}
                   </span>
-                  <p className="flex-1 text-foreground/90 leading-relaxed">{numMatch[2]}</p>
+                  <p className="flex-1 text-foreground/90 leading-relaxed">{renderInlineText(numMatch[2])}</p>
                 </div>
               );
             }
@@ -270,7 +281,7 @@ export default function ArticleDetail() {
             if (line.startsWith("> ")) {
               return (
                 <blockquote key={i} className="border-l-2 border-accent pl-5 py-3 my-6 italic text-foreground/80 font-serif text-base sm:text-lg bg-secondary/30 rounded-r-xl">
-                  {line.replace("> ", "")}
+                  {renderInlineText(line.replace("> ", ""))}
                 </blockquote>
               );
             }
@@ -280,13 +291,13 @@ export default function ArticleDetail() {
               return (
                 <div key={i} className="flex items-start gap-3 pl-2 sm:pl-4">
                   <span className="size-1.5 rounded-full bg-accent mt-3 shrink-0" />
-                  <p className="flex-1">{line.slice(2)}</p>
+                  <p className="flex-1">{renderInlineText(line.slice(2))}</p>
                 </div>
               );
             }
 
             // Standard paragraph
-            return <p key={i}>{line}</p>;
+            return <p key={i}>{renderInlineText(line)}</p>;
           })}
         </div>
 
