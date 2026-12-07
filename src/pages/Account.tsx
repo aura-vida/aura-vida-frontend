@@ -200,6 +200,11 @@ const Account = () => {
         comment: reviewComment.trim() || undefined,
       });
       setMyReviews((prev) => ({ ...prev, [reviewBooking.id]: res.data }));
+      window.dispatchEvent(
+        new CustomEvent("aura:review-submitted", {
+          detail: { practitionerId: res.data.practitioner_id || reviewPractitionerId, review: res.data },
+        })
+      );
       toast.success("Thank you for your review! Your feedback has been saved.");
       setReviewBooking(null);
     } catch (err: any) {

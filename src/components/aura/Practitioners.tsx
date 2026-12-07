@@ -252,6 +252,25 @@ const Practitioners = () => {
     return visible.slice(0, 3);
   }, [visible, showAll, query, isPractitioner, cityFilter]);
 
+  const refreshPractitionerReviews = async (id: string, fallbackRating?: number | null) => {
+    const summary = await fetchPractitionerRatingSummary(id, fallbackRating);
+    if (!isMountedRef.current) return;
+    setRatingSummaries((prev) => ({ ...prev, [id]: summary }));
+  };
+
+  useEffect(() => {
+    const handleReviewSubmitted = (e: Event) => {
+      const detail = (e as CustomEvent<{ practitionerId?: string }>).detail;
+      if (detail?.practitionerId) {
+        fetchedReviewIdsRef.current.delete(detail.practitionerId);
+        const matched = people.find((p) => p.id === detail.practitionerId);
+        refreshPractitionerReviews(detail.practitionerId, matched?.rating);
+      }
+    };
+    window.addEventListener("aura:review-submitted", handleReviewSubmitted);
+    return () => window.removeEventListener("aura:review-submitted", handleReviewSubmitted);
+  }, [people]);
+
   useEffect(() => {
     const missing = displayedPeople.filter(
       (p): p is Practitioner & { id: string } => Boolean(p.id) && !fetchedReviewIdsRef.current.has(p.id!)
@@ -429,7 +448,14 @@ const Practitioners = () => {
               );
 
               return (
-              <Dialog key={p.slug}>
+              <Dialog
+                key={p.slug}
+                onOpenChange={(open) => {
+                  if (open && p.id) {
+                    refreshPractitionerReviews(p.id, p.rating);
+                  }
+                }}
+              >
                 <article className="group bg-card rounded-[2rem] overflow-hidden border border-border shadow-soft hover:shadow-elegant transition-smooth">
                   <DialogTrigger asChild>
                     <button type="button" aria-label={`View ${p.name}'s profile`} className="block w-full aspect-[4/5] overflow-hidden bg-secondary cursor-pointer">
@@ -474,7 +500,7 @@ const Practitioners = () => {
                         <MapPin className="size-3.5 text-accent" />
                         <span>{p.city}</span>
                       </div>
-                      {p.bio && (
+                      {(p.bio || ratingInfo.reviews.length > 0) && (
                         <DialogTrigger asChild>
                           <button
                             type="button"
@@ -645,6 +671,63 @@ const Practitioners = () => {
                               return <p key={i}>{joined}</p>;
                             })}
                         </div>
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Client Reviews & Feedback */}
+                  {ratingInfo.reviews.length > 0 && (
+                    <section className="pt-5 border-t border-border/60 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="text-[11px] uppercase tracking-[0.2em] text-accent font-medium">
+                          Client Reviews ({ratingInfo.reviewCount || ratingInfo.reviews.length})
+                        </div>
+                        {ratingInfo.averageRating > 0 && (
+                          <div className="flex items-center gap-1 text-xs font-semibold text-foreground">
+                            <Star className="size-3.5 fill-accent text-accent" />
+                            <span>{ratingInfo.averageRating.toFixed(1)} average</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="grid gap-3">
+                        {ratingInfo.reviews.map((rev) => (
+                          <div
+                            key={rev.id}
+                            className="p-4 rounded-2xl bg-secondary/35 border border-border/60 space-y-2"
+                          >
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-0.5">
+                                  {[1, 2, 3, 4, 5].map((n) => (
+                                    <Star
+                                      key={n}
+                                      className={`size-3.5 ${
+                                        n <= rev.rating
+                                          ? "fill-accent text-accent"
+                                          : "text-muted-foreground/30"
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                                <span className="text-xs font-medium text-foreground">
+                                  {rev.client_name || "Verified Client"}
+                                </span>
+                              </div>
+                              <span className="text-[11px] text-muted-foreground">
+                                {new Date(rev.created_at).toLocaleDateString("en-IN", {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </span>
+                            </div>
+                            {rev.comment && (
+                              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                                &ldquo;{rev.comment}&rdquo;
+                              </p>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </section>
                   )}

@@ -117,6 +117,7 @@ const Book = () => {
   const [selectedPractitioner, setSelectedPractitioner] = useState<Practitioner | null>(null);
   const [loadingPractitioner, setLoadingPractitioner] = useState<boolean>(Boolean(practitionerSlug));
   const [practitionerRatingSummary, setPractitionerRatingSummary] = useState<PractitionerRatingSummary | null>(null);
+  const [showGuideReviews, setShowGuideReviews] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
 
   // Form selections
@@ -185,17 +186,29 @@ const Book = () => {
 
   // Load practitioner rating & review summary dynamically
   useEffect(() => {
+    setShowGuideReviews(false);
     if (!selectedPractitioner?.id) {
       setPractitionerRatingSummary(null);
       return;
     }
     let cancelled = false;
-    fetchPractitionerRatingSummary(selectedPractitioner.id, selectedPractitioner.rating)
-      .then((summary) => {
-        if (!cancelled) setPractitionerRatingSummary(summary);
-      });
+    const loadSummary = () => {
+      fetchPractitionerRatingSummary(selectedPractitioner.id!, selectedPractitioner.rating)
+        .then((summary) => {
+          if (!cancelled) setPractitionerRatingSummary(summary);
+        });
+    };
+    loadSummary();
+    const handleReviewSubmitted = (e: Event) => {
+      const detail = (e as CustomEvent<{ practitionerId?: string }>).detail;
+      if (!detail?.practitionerId || detail.practitionerId === selectedPractitioner.id) {
+        loadSummary();
+      }
+    };
+    window.addEventListener("aura:review-submitted", handleReviewSubmitted);
     return () => {
       cancelled = true;
+      window.removeEventListener("aura:review-submitted", handleReviewSubmitted);
     };
   }, [selectedPractitioner?.id, selectedPractitioner?.rating]);
 
@@ -751,11 +764,62 @@ const Book = () => {
                               ({ratingInfo.reviewCount} {ratingInfo.reviewCount === 1 ? "review" : "reviews"})
                             </span>
                           )}
+                          {ratingInfo.reviews.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setShowGuideReviews((v) => !v)}
+                              className="text-accent underline underline-offset-2 hover:text-accent/80 ml-1 cursor-pointer"
+                            >
+                              {showGuideReviews ? "Hide reviews" : "Read reviews"}
+                            </button>
+                          )}
                         </div>
                       );
                     })()}
                   </div>
                 </div>
+
+                {showGuideReviews && (practitionerRatingSummary?.reviews?.length ?? 0) > 0 && (
+                  <div className="pt-4 border-t border-border/60 space-y-2.5">
+                    {practitionerRatingSummary!.reviews.map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="p-3.5 rounded-2xl bg-secondary/40 border border-border/60 space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-0.5">
+                              {[1, 2, 3, 4, 5].map((n) => (
+                                <Star
+                                  key={n}
+                                  className={cn(
+                                    "size-3",
+                                    n <= rev.rating ? "fill-accent text-accent" : "text-muted-foreground/30"
+                                  )}
+                                />
+                              ))}
+                            </div>
+                            <span className="text-xs font-medium text-foreground">
+                              {rev.client_name || "Verified Client"}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-muted-foreground">
+                            {new Date(rev.created_at).toLocaleDateString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </span>
+                        </div>
+                        {rev.comment && (
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            &ldquo;{rev.comment}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
 
               {/* STEP 2: Service & Circle Size */}

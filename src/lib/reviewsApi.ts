@@ -8,6 +8,7 @@ export type Review = {
   comment: string | null;
   status: "pending" | "approved" | "rejected";
   created_at: string;
+  client_name?: string | null;
 };
 
 export interface PractitionerReviewsResponse {
@@ -23,6 +24,7 @@ export interface PractitionerReviewsResponse {
 export interface PractitionerRatingSummary {
   averageRating: number;
   reviewCount: number;
+  reviews: Review[];
 }
 
 export const listPractitionerReviews = (
@@ -57,11 +59,13 @@ export const fetchPractitionerRatingSummary = async (
     return {
       averageRating: Number.isFinite(averageRating) ? averageRating : 0,
       reviewCount: Math.max(0, Number(reviewCount) || 0),
+      reviews,
     };
   } catch {
     return {
       averageRating: Number.isFinite(fallback) ? fallback : 0,
       reviewCount: 0,
+      reviews: [],
     };
   }
 };
@@ -75,12 +79,14 @@ export const getRatingDisplayInfo = (
     ? summary.averageRating
     : Number(practitionerRating || 0);
   const averageRating = Number.isFinite(rawAvg) ? rawAvg : 0;
+  const reviews = summary?.reviews ?? [];
   const hasRatingOrReviews = averageRating > 0 || reviewCount > 0;
 
   return {
     hasRatingOrReviews,
     averageRating,
     reviewCount,
+    reviews,
   };
 };
 
