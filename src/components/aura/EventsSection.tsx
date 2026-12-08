@@ -59,14 +59,14 @@ const FALLBACK_EVENT: StaticEvent = {
   },
   description:
     "Most of us carry more than we realise: tension in the body, a mind that won’t settle, emotions we never found time to feel. Breathwork gives your body a safe, simple way to let go.\n\nJoin Neelam Chheda, a breathwork guide who works with all five elements, for a 2-hour workshop. You’ll learn the technique, then be guided through a deep breathwork journey. You’ll leave feeling lighter, calmer and more connected to yourself.",
-  schedule: {
-    date: "Sunday, 6 December 2026",
-    isoDate: "2026-12-06",
-    time: "11:00 AM – 1:00 PM",
-    duration: "2 hours",
-    venue: "Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai",
-    status: "Open (limited seats)",
-  },
+    schedule: {
+      date: "Sunday, 6 December 2026",
+      isoDate: "2026-12-06",
+      time: "11:00 AM – 1:00 PM",
+      duration: "2 hours",
+      venue: "Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai",
+      status: "The event is now over.",
+    },
   pricing: {
     basePriceInr: 2500,
     currency: "INR",
@@ -95,6 +95,19 @@ const FALLBACK_EVENT: StaticEvent = {
     amountPaise: (ENABLE_GST ? 2625 : 2500) * 100,
     currency: "INR",
   },
+};
+
+const isEventOver = (event: StaticEvent): boolean => {
+  if (/\b(over|ended|past|closed|completed)\b/i.test(event.schedule?.status || "")) {
+    return true;
+  }
+  if (event.schedule?.isoDate) {
+    const todayIst = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+    }).format(new Date());
+    return todayIst > event.schedule.isoDate;
+  }
+  return false;
 };
 
 const loadRazorpayScript = () =>
@@ -193,6 +206,11 @@ export default function EventsSection() {
 
   // Handle open booking with authentication
   const handleOpenBooking = (event: StaticEvent) => {
+    if (isEventOver(event)) {
+      toast.info("The event is now over.");
+      return;
+    }
+
     // 1. Require Authentication: Unauthenticated users are redirected to login
     if (!user) {
       toast.info("Please sign in to book your workshop seat.");
@@ -369,6 +387,7 @@ export default function EventsSection() {
             totalAmount: ENABLE_GST ? 2625 : 2500,
           };
           const isBooked = bookedEventIds.has(event.id);
+          const isOver = isEventOver(event);
 
           return (
             <article
@@ -393,7 +412,11 @@ export default function EventsSection() {
                 </div>
 
                 <div className="absolute top-6 left-6">
-                  {isBooked ? (
+                  {isOver ? (
+                    <Badge className="bg-zinc-900/85 text-white backdrop-blur-md border border-white/15 text-[11px] tracking-wide font-semibold px-3.5 py-1 rounded-full shadow-sm">
+                      The event is now over.
+                    </Badge>
+                  ) : isBooked ? (
                     <Badge className="bg-emerald-600/90 text-white backdrop-blur-md border border-white/20 text-[11px] uppercase tracking-wider font-semibold px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
                       <CheckCircle2 className="size-3 text-white" /> Booked
                     </Badge>
@@ -478,14 +501,18 @@ export default function EventsSection() {
                           You’re attending this workshop · Booked
                           {ticketsByEventId[event.id] ? ` (${ticketsByEventId[event.id]} ticket${ticketsByEventId[event.id] > 1 ? "s" : ""})` : ""}
                         </span>
-                        <span className="text-muted-foreground font-normal">·</span>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenBooking(event)}
-                          className="underline text-accent hover:text-accent/80 font-medium cursor-pointer"
-                        >
-                          + Add more tickets
-                        </button>
+                        {!isOver && (
+                          <>
+                            <span className="text-muted-foreground font-normal">·</span>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenBooking(event)}
+                              className="underline text-accent hover:text-accent/80 font-medium cursor-pointer"
+                            >
+                              + Add more tickets
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>
@@ -498,7 +525,11 @@ export default function EventsSection() {
                     >
                       View Details
                     </Button>
-                    {isBooked ? (
+                    {isOver ? (
+                      <span className="inline-flex items-center justify-center rounded-full h-12 px-5 text-xs font-medium bg-muted text-muted-foreground border border-border flex-1 sm:flex-none">
+                        The event is now over.
+                      </span>
+                    ) : isBooked ? (
                       <div className="flex items-center gap-2 flex-1 sm:flex-none">
                         <Button
                           disabled
@@ -619,7 +650,7 @@ export default function EventsSection() {
                 </div>
               </div>
 
-              <DialogFooter className="pt-2 flex flex-col sm:flex-row gap-3">
+              <DialogFooter className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3">
                 <Button
                   variant="outline"
                   onClick={() => setDetailsEvent(null)}
@@ -627,7 +658,11 @@ export default function EventsSection() {
                 >
                   Close
                 </Button>
-                {bookedEventIds.has(detailsEvent.id) ? (
+                {isEventOver(detailsEvent) ? (
+                  <span className="inline-flex items-center justify-center rounded-full h-11 px-5 text-xs font-medium bg-muted text-muted-foreground border border-border w-full sm:w-auto">
+                    The event is now over.
+                  </span>
+                ) : bookedEventIds.has(detailsEvent.id) ? (
                   <div className="flex items-center gap-2 w-full sm:w-auto">
                     <Button
                       disabled
