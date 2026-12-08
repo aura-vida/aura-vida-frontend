@@ -5,6 +5,8 @@ import {
   type AuthSession,
   type AuthUser,
   clearAuth,
+  clearGuestSession,
+  completeGuestSignup as completeGuestSignupRequest,
   loadStoredAuth,
   loginUser,
   logoutUser,
@@ -32,7 +34,8 @@ interface AuthContextValue {
   profile: AuthProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (payload: { email: string; password: string; name: string; referral_code?: string }) => Promise<AuthResult>;
+  signUp: (payload: { email: string; password: string; name: string; phone?: string; referral_code?: string; guest_token?: string }) => Promise<AuthResult>;
+  completeGuestSignup: (payload: { email: string; otp: string; password: string; name?: string; phone?: string }) => Promise<AuthResult>;
   sendOtp: (identifier: string) => Promise<{ message: string }>;
   verifyOtp: (identifier: string, otp: string) => Promise<AuthResult>;
   verifyMagicLink: (tokenHash: string) => Promise<AuthResult>;
@@ -48,6 +51,7 @@ const AuthContext = createContext<AuthContextValue>({
   loading: true,
   signIn: async () => ({ user: null, profile: null, session: null }),
   signUp: async () => ({ user: null, profile: null, session: null }),
+  completeGuestSignup: async () => ({ user: null, profile: null, session: null }),
   sendOtp: async () => ({ message: "" }),
   verifyOtp: async () => ({ user: null, profile: null, session: null }),
   verifyMagicLink: async () => ({ user: null, profile: null, session: null }),
@@ -65,6 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const applyAuth = useCallback((result: AuthResult) => {
     if (result.session?.access_token && result.user) {
       persistAuth(result);
+      clearGuestSession();
       setUser(result.user);
       setProfile(result.profile);
       setSession(result.session);
@@ -267,8 +272,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return applyAuth(result);
   };
 
-  const signUp = async (payload: { email: string; password: string; name: string; referral_code?: string }) => {
+  const signUp = async (payload: { email: string; password: string; name: string; phone?: string; referral_code?: string; guest_token?: string }) => {
     const result = await registerUser(payload);
+    if (result.session?.access_token && result.user) {
+      return applyAuth(result);
+    }
+    return result;
+  };
+
+  const completeGuestSignup = async (payload: { email: string; otp: string; password: string; name?: string; phone?: string }) => {
+    const result = await completeGuestSignupRequest(payload);
     if (result.session?.access_token && result.user) {
       return applyAuth(result);
     }
@@ -319,6 +332,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         loading,
         signIn,
         signUp,
+        completeGuestSignup,
         sendOtp,
         verifyOtp,
         verifyMagicLink,

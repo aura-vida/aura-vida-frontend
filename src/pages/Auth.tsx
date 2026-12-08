@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Nav from "@/components/aura/Nav";
 import Footer from "@/components/aura/Footer";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { loadStoredGuestSession } from "@/lib/authApi";
 import { Mail } from "lucide-react";
 
 const SIGN_IN_CODE_LENGTH = 6;
 
-type AuthView = "signin" | "signup" | "forgot" | "confirm" | "forgot_sent";
+type AuthView = "signin" | "signup" | "forgot" | "confirm" | "forgot_sent" | "guest_verify";
 type SignMethod = "password" | "code";
 
 const otpWaitSeconds = (message: string) => {
@@ -39,11 +40,12 @@ const AuthPage = () => {
   const [email, setEmail] = useState(searchParams.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
+  const [guestOtp, setGuestOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { user, loading, signIn, signUp, sendOtp, verifyOtp, requestPasswordReset } = useAuth();
+  const { user, loading, signIn, signUp, completeGuestSignup, sendOtp, verifyOtp, requestPasswordReset } = useAuth();
 
   useEffect(() => {
     if (!loading && user) navigate(redirectTo, { replace: true });
@@ -160,12 +162,38 @@ const AuthPage = () => {
     }
   };
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignup = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setBusy(true);
     try {
-      const result = await signUp({ email, password, name: fullName, referral_code: referralCode || undefined });
+      const storedGuest = loadStoredGuestSession();
+      const matchingGuestToken =
+        storedGuest && storedGuest.email.toLowerCase() === email.trim().toLowerCase()
+          ? storedGuest.guestToken
+          : undefined;
+
+      const result = await signUp({
+        email,
+        password,
+        name: fullName,
+        phone: phone.trim() || undefined,
+        referral_code: referralCode || undefined,
+        guest_token: matchingGuestToken,
+      });
+      if (result.requiresGuestVerification) {
+        setGuestOtp("");
+        setView("guest_verify");
+        toast({
+          title: "Verify your email",
+          description: "We found previous guest bookings on this email. Enter the 6-digit code we sent to finish setting up your account.",
+        });
+        return;
+      }
       if (result.session?.access_token && result.user) {
+        toast({
+          title: "Account ready!",
+          description: result.message || "Welcome to Kuśala.",
+        });
         navigate(redirectTo);
         return;
       }
@@ -177,6 +205,37 @@ const AuthPage = () => {
     } catch (error) {
       toast({
         title: "Could not create your account",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCompleteGuestSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (guestOtp.length !== SIGN_IN_CODE_LENGTH) {
+      toast({ title: `Enter the ${SIGN_IN_CODE_LENGTH}-digit verification code`, variant: "destructive" });
+      return;
+    }
+    setBusy(true);
+    try {
+      await completeGuestSignup({
+        email: email.trim().toLowerCase(),
+        otp: guestOtp,
+        password,
+        name: fullName,
+        phone: phone.trim() || undefined,
+      });
+      toast({
+        title: "Account created!",
+        description: "Your guest bookings are now linked to your permanent account.",
+      });
+      navigate(redirectTo, { replace: true });
+    } catch (error) {
+      toast({
+        title: "Could not verify code",
         description: error instanceof Error ? error.message : "Please try again.",
         variant: "destructive",
       });
@@ -253,13 +312,15 @@ const AuthPage = () => {
   const heading =
     view === "signup"
       ? "Create your account"
-      : view === "forgot"
-        ? "Reset your password"
-        : view === "forgot_sent"
-          ? "Check your email"
-          : view === "confirm"
-            ? "Confirm your email"
-            : "Welcome back";
+      : view === "guest_verify"
+        ? "Verify your email"
+        : view === "forgot"
+          ? "Reset your password"
+          : view === "forgot_sent"
+            ? "Check your email"
+            : view === "confirm"
+              ? "Confirm your email"
+              : "Welcome back";
 
   const pillTriggerClass =
     "rounded-full h-10 text-sm shadow-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none";
@@ -540,6 +601,56 @@ const AuthPage = () => {
           </div>
         )}
 
+        {view === "guest_verify" && (
+          <form onSubmit={handleCompleteGuestSignup} className="space-y-5 mt-8 text-center">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 text-sm text-muted-foreground justify-center">
+                <Mail className="size-4 text-primary" />
+                <span>Code sent to <span className="text-foreground font-medium">{email}</span></span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Enter the 6-digit verification code to convert your guest profile and link all previous bookings.
+              </p>
+            </div>
+            <div className="flex justify-center">
+              <InputOTP maxLength={SIGN_IN_CODE_LENGTH} value={guestOtp} onChange={setGuestOtp}>
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+            <Button
+              type="submit"
+              disabled={busy || guestOtp.length !== SIGN_IN_CODE_LENGTH}
+              className="w-full rounded-full h-12 bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              {busy ? "Creating account…" : "Verify & Create Account"}
+            </Button>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => handleSignup()}
+                className="underline underline-offset-4 disabled:opacity-50"
+              >
+                Resend code
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("signup")}
+                className="underline underline-offset-4"
+              >
+                Edit details
+              </button>
+            </div>
+          </form>
+        )}
+
         {view === "confirm" && (
           <div className="space-y-4 mt-8 text-center">
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -578,6 +689,15 @@ const AuthPage = () => {
             </button>
           )}
         </p>
+
+        {view === "signin" && (
+          <p className="text-center text-xs text-muted-foreground mt-3">
+            Booked as a guest?{" "}
+            <Link to="/guest-login" className="text-primary underline underline-offset-4">
+              View bookings with Guest Login
+            </Link>
+          </p>
+        )}
       </section>
       <Footer />
     </main>

@@ -98,15 +98,7 @@ const Book = () => {
     }
   }, [profile?.role, navigate, toast]);
 
-  // A logged-out visitor landing here directly (e.g. a shared/bookmarked
-  // link) needs an account before booking — send them to sign up rather than
-  // letting them fill out the whole form and only discovering that at Pay.
-  useEffect(() => {
-    if (!authLoading && !user && practitionerSlug) {
-      const bookingPath = `/book?practitioner=${practitionerSlug}`;
-      navigate(`/auth?view=signup&redirect=${encodeURIComponent(bookingPath)}`, { replace: true });
-    }
-  }, [authLoading, user, practitionerSlug, navigate]);
+  // Logged-out visitors can now complete checkout directly as guests with email only.
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -459,14 +451,15 @@ const Book = () => {
   const handleApplyCoupon = async () => {
     const code = couponInput.trim().toUpperCase();
     if (!code) return;
-    if (!user) {
-      setCouponError("Please sign in first to apply a coupon.");
+    const trimmedEmail = email.trim();
+    if (!user && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setCouponError("Please enter your email address below first to apply a coupon.");
       return;
     }
     setValidatingCoupon(true);
     setCouponError("");
     try {
-      const res = await validateCoupon(code, total);
+      const res = await validateCoupon(code, total, user ? undefined : trimmedEmail);
       setAppliedCoupon({ code: res.code, discountPercent: res.discountPercent });
       toast({ title: "Coupon applied!", description: `${res.code} — ${res.discountPercent}% off your session.` });
     } catch (err: any) {
@@ -538,17 +531,22 @@ const Book = () => {
   };
 
   // Checkout Handler
+  const trimmedEmail = email.trim();
+  const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+  const effectiveName = name.trim() || trimmedEmail.split("@")[0] || "Guest";
   const currentAttendees = [
-    { name: name.trim(), email: email.trim() },
-    ...(isGroup ? guests.map((g) => ({ name: g.name.trim(), email: g.email.trim() })).filter(g => g.name || g.email) : [])
-  ].filter(g => g.name && g.email);
+    ...(hasValidEmail ? [{ name: effectiveName, email: trimmedEmail }] : []),
+    ...(isGroup
+      ? guests
+          .map((g) => ({ name: g.name.trim() || g.email.trim().split("@")[0] || "Guest", email: g.email.trim() }))
+          .filter((g) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g.email))
+      : [])
+  ];
   const isFormValid = Boolean(
-    user &&
     selectedServiceId &&
     selectedDate &&
     selectedTime &&
-    name.trim() &&
-    email.trim() &&
+    hasValidEmail &&
     (!isGroup || currentAttendees.length >= groupSize) &&
     (
       (location === "centre" && selectedCentre) ||
@@ -559,15 +557,6 @@ const Book = () => {
   );
 
   const handlePay = async () => {
-    if (!user) {
-      toast({
-        title: "Please sign in",
-        description: "You need to be signed in to complete your booking.",
-        variant: "destructive",
-      });
-      navigate("/auth");
-      return;
-    }
     if (!selectedServiceId) {
       toast({ title: "Select a service", description: "Please pick a therapy or session." });
       return;
@@ -584,18 +573,15 @@ const Book = () => {
       toast({ title: "Address required", description: "Please provide your full address for the home session." });
       return;
     }
-    if (!name.trim() || !email.trim()) {
-      toast({ title: "Almost there", description: "Please fill in your name and email." });
+    if (!hasValidEmail) {
+      toast({ title: "Email required", description: "Please enter a valid email address for your booking confirmation." });
       return;
     }
 
-    const attendees = [
-      { name: name.trim(), email: email.trim() },
-      ...(isGroup ? guests.map((g) => ({ name: g.name.trim(), email: g.email.trim() })).filter(g => g.name || g.email) : [])
-    ].filter(g => g.name && g.email);
+    const attendees = currentAttendees;
 
     if (isGroup && attendees.length < groupSize) {
-      toast({ title: "Missing guest details", description: "Please ensure every guest has both a name and an email address so we can send the meeting link." });
+      toast({ title: "Missing guest details", description: "Please ensure every guest has a valid email address so we can send the meeting link." });
       return;
     }
 
@@ -635,10 +621,15 @@ const Book = () => {
           coupon_code: appliedCoupon?.code || null,
           space_id: location === "centre" ? (selectedSpace?.id || null) : null,
           duration_hours: durationHours,
+          ...(!user ? {
+            guest_email: trimmedEmail,
+            guest_name: name.trim() || undefined,
+            guest_phone: phone.trim() || undefined,
+          } : {}),
         },
-        customerName: name,
-        customerEmail: email,
-        customerPhone: phone,
+        customerName: effectiveName,
+        customerEmail: trimmedEmail,
+        customerPhone: phone.trim(),
         onSuccess: () => {
           setPaying(false);
           toastSonner.success("Payment Successful! Your session is booked.", {
@@ -1386,19 +1377,41 @@ const Book = () => {
 
               {/* STEP 5: Contact Details */}
               <section className="rounded-3xl border border-border bg-card p-6 md:p-8 shadow-soft space-y-4">
-                <span className="text-[11px] tracking-widest uppercase font-semibold text-accent">Step 4 · Your Details</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] tracking-widest uppercase font-semibold text-accent">Step 4 · Your Details</span>
+                  {!user && (
+                    <Link
+                      to={`/auth?view=signin&redirect=${encodeURIComponent(`/book${practitionerSlug ? `?practitioner=${practitionerSlug}` : ""}`)}`}
+                      className="text-xs text-primary hover:underline font-medium"
+                    >
+                      Already have an account? Sign in
+                    </Link>
+                  )}
+                </div>
+
+                {!user && (
+                  <p className="text-xs text-muted-foreground rounded-2xl bg-secondary/40 px-3.5 py-2.5 border border-border/60">
+                    Booking as a guest — only your email address is required. We’ll send your confirmation and session details there, no password needed.
+                  </p>
+                )}
 
                 <div className="grid sm:grid-cols-3 gap-3 pt-1">
                   <div className="space-y-1.5">
-                    <Label htmlFor="b-name" className="text-xs">Your Name</Label>
+                    <Label htmlFor="b-email" className="text-xs">
+                      Email {!user && <span className="text-destructive">*</span>}
+                    </Label>
+                    <Input id="b-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl h-11 bg-background" placeholder="you@email.com" required />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="b-name" className="text-xs">
+                      Your Name {!user && <span className="text-muted-foreground font-normal">(Optional)</span>}
+                    </Label>
                     <Input id="b-name" value={name} onChange={(e) => setName(e.target.value)} className="rounded-xl h-11 bg-background" placeholder="Full name" />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="b-email" className="text-xs">Email</Label>
-                    <Input id="b-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl h-11 bg-background" placeholder="you@email.com" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="b-phone" className="text-xs">Phone</Label>
+                    <Label htmlFor="b-phone" className="text-xs">
+                      Phone {!user && <span className="text-muted-foreground font-normal">(Optional)</span>}
+                    </Label>
                     <Input id="b-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="rounded-xl h-11 bg-background" placeholder="+91" />
                   </div>
                 </div>
@@ -1612,7 +1625,7 @@ const Book = () => {
         onOpenChange={(open) => {
           if (!open) {
             setBookingSuccessData(null);
-            navigate("/account");
+            navigate(user ? "/account" : `/guest-login?email=${encodeURIComponent(trimmedEmail)}`);
           }
         }}
       >
@@ -1660,15 +1673,39 @@ const Book = () => {
               </p>
 
               <div className="pt-2 flex flex-col gap-2">
-                <Button
-                  onClick={() => {
-                    setBookingSuccessData(null);
-                    navigate("/account");
-                  }}
-                  className="w-full h-12 rounded-full bg-primary text-primary-foreground font-medium"
-                >
-                  View My Sessions in Account
-                </Button>
+                {user ? (
+                  <Button
+                    onClick={() => {
+                      setBookingSuccessData(null);
+                      navigate("/account");
+                    }}
+                    className="w-full h-12 rounded-full bg-primary text-primary-foreground font-medium"
+                  >
+                    View My Sessions in Account
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      onClick={() => {
+                        setBookingSuccessData(null);
+                        navigate(`/guest-login?email=${encodeURIComponent(trimmedEmail)}`);
+                      }}
+                      className="w-full h-12 rounded-full bg-primary text-primary-foreground font-medium"
+                    >
+                      View Booking via Guest Login
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setBookingSuccessData(null);
+                        navigate(`/auth?view=signup&email=${encodeURIComponent(trimmedEmail)}`);
+                      }}
+                      className="w-full h-11 rounded-full text-xs font-medium"
+                    >
+                      Create Permanent Account
+                    </Button>
+                  </>
+                )}
                 <Button
                   variant="ghost"
                   onClick={() => {

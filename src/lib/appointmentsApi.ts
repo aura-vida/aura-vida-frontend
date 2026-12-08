@@ -20,6 +20,9 @@ export type AppointmentPayload = {
   coupon_code?: string | null;
   space_id?: string | null;
   duration_hours?: number;
+  guest_email?: string;
+  guest_name?: string;
+  guest_phone?: string;
 };
 
 export async function listMyAppointments(status?: string, page = 1) {
