@@ -26,7 +26,6 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  Sparkles,
   UserPlus,
   Users,
   Video,
@@ -366,10 +365,6 @@ const GuestLogin = () => {
           </section>
         ) : (
           <section className="max-w-md mx-auto px-6 py-14 lg:py-20">
-            <div className="size-12 rounded-2xl bg-accent/15 border border-accent/25 grid place-items-center mx-auto mb-5">
-              <Sparkles className="size-5 text-accent" />
-            </div>
-
             {step === "magic" && (
               <div className="text-center space-y-5">
                 <h1 className="font-display text-3xl text-foreground">View your guest bookings</h1>
