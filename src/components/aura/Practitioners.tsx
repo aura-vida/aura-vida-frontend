@@ -709,9 +709,9 @@ const Practitioners = () => {
                                     />
                                   ))}
                                 </div>
-                                <span className="text-xs font-medium text-foreground">
+                                {/* <span className="text-xs font-medium text-foreground">
                                   {rev.client_name || "Verified Client"}
-                                </span>
+                                </span> */}
                               </div>
                               <span className="text-[11px] text-muted-foreground">
                                 {new Date(rev.created_at).toLocaleDateString("en-IN", {
