@@ -72,8 +72,7 @@ const Practitioners = () => {
   // up first instead of letting them fill out the whole booking form and
   // only discovering that requirement at the final "Pay" step.
   const bookLink = (slug: string) => {
-    const bookingPath = `/book?practitioner=${slug}`;
-    return user ? bookingPath : `/auth?view=signup&redirect=${encodeURIComponent(bookingPath)}`;
+    return `/book?practitioner=${slug}`;
   };
 
   const [people, setPeople] = useState<Practitioner[]>([]);

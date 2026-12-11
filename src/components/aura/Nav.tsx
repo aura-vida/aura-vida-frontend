@@ -139,6 +139,13 @@ const Nav = () => {
               {user ? "My sessions" : "Sign in"}
             </Button>
           </Link>
+          {!user && (
+            <Link onClick={close} to="/guest-login">
+              <Button variant="outline" className="w-full mt-1 rounded-full h-10 text-xs">
+                Guest Login · View Bookings
+              </Button>
+            </Link>
+          )}
         </div>
       )}
     </nav>

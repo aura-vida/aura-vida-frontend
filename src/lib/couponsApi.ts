@@ -11,10 +11,10 @@ export interface CouponValidationResponse {
 // Throws (via the shared `api()` helper) with the backend's message on an
 // invalid code or a failed eligibility rule — callers should catch and show
 // `err.message`.
-export async function validateCoupon(code: string, amount?: number) {
+export async function validateCoupon(code: string, amount?: number, email?: string) {
   return api<CouponValidationResponse>("/api/coupons/validate", {
     method: "POST",
-    body: { code, amount },
+    body: { code, amount, ...(email ? { email } : {}) },
   });
 }
 
