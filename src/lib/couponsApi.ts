@@ -33,8 +33,29 @@ export interface Coupon {
   updated_at: string;
 }
 
-export const adminListCoupons = () =>
-  api<{ coupons: Coupon[] }>("/api/admin/coupons");
+export interface CouponPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export const adminListCoupons = (params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  is_active?: boolean;
+}) => {
+  const qs = new URLSearchParams();
+  if (params?.page) qs.set("page", String(params.page));
+  if (params?.limit) qs.set("limit", String(params.limit));
+  if (params?.search) qs.set("search", params.search);
+  if (params?.is_active !== undefined) qs.set("is_active", String(params.is_active));
+  const query = qs.toString();
+  return api<{ coupons: Coupon[]; pagination: CouponPagination }>(
+    `/api/admin/coupons${query ? `?${query}` : ""}`
+  );
+};
 
 export const adminCreateCoupon = (data: {
   code: string;

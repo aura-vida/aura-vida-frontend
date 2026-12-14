@@ -21,6 +21,9 @@ import {
   type Coupon,
 } from "@/lib/couponsApi";
 import ConfirmDialog from "@/components/aura/ConfirmDialog";
+import AuraPagination from "@/components/aura/AuraPagination";
+
+const PAGE_SIZE = 10;
 
 const emptyDraft = () => ({
   code: "",
@@ -34,14 +37,21 @@ export default function AdminCoupons() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [draft, setDraft] = useState(emptyDraft());
 
-  const load = () => {
+  const load = (targetPage = page) => {
     setLoading(true);
-    adminListCoupons()
-      .then((res) => setCoupons(res.coupons))
+    adminListCoupons({ page: targetPage, limit: PAGE_SIZE })
+      .then((res) => {
+        setCoupons(res.coupons || []);
+        setTotalPages(res.pagination?.totalPages || 1);
+        setTotalCount(res.pagination?.total ?? (res.coupons?.length || 0));
+      })
       .catch((err: any) => {
         console.error("Failed to load coupons:", err);
         toast.error(err.message || "Failed to load coupons");
@@ -50,8 +60,8 @@ export default function AdminCoupons() {
   };
 
   useEffect(() => {
-    load();
-  }, []);
+    load(page);
+  }, [page]);
 
   const toggleExpanded = (id: string) => {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -81,10 +91,14 @@ export default function AdminCoupons() {
         first_booking_only: draft.first_booking_only,
         min_booking_amount_inr: draft.min_booking_amount_inr === "" ? null : Number(draft.min_booking_amount_inr),
       });
-      setCoupons((curr) => [res.coupon, ...curr]);
       setIsAddOpen(false);
       setDraft(emptyDraft());
       toast.success(`${res.coupon.code} created!`);
+      if (page !== 1) {
+        setPage(1);
+      } else {
+        load(1);
+      }
     } catch (err: any) {
       toast.error(err.message || "Failed to create coupon");
     }
@@ -121,9 +135,13 @@ export default function AdminCoupons() {
     setIsDeletingCoupon(true);
     try {
       await adminDeleteCoupon(couponDeleteTarget.id);
-      setCoupons((curr) => curr.filter((c) => c.id !== couponDeleteTarget.id));
       toast.success(`Coupon ${couponDeleteTarget.code} deleted successfully.`);
       setCouponDeleteTarget(null);
+      if (coupons.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        load(page);
+      }
     } catch (err: any) {
       toast.error(err.message || "Failed to delete coupon");
     } finally {
@@ -329,6 +347,16 @@ export default function AdminCoupons() {
           })}
         </div>
       )}
+
+      <AuraPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalCount}
+        pageSize={PAGE_SIZE}
+        itemName="coupons"
+        disabled={loading}
+        onPageChange={(p) => setPage(p)}
+      />
 
       {/* Confirmation Dialog: Delete Coupon */}
       <ConfirmDialog
