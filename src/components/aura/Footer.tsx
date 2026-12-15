@@ -5,26 +5,32 @@ const Footer = () => (
     <div className="max-w-[1500px] mx-auto px-6 lg:px-12 py-20">
       <div className="grid md:grid-cols-3 gap-12 mb-16">
         {[
-          { h: "Discover", l: [
-            { label: "All modalities", href: "/#modalities" },
-            { label: "Practitioners", href: "/book" },
-            { label: "The Spaces", href: "/spaces" },
-            { label: "Refer a friend", href: "/account" },
-          ]},
-          { h: "For Healers", l: [
-            { label: "Apply to join", href: "mailto:sahil.dhanani@kusala.in?subject=Practitioner%20Application%20%E2%80%94%20Ku%C5%9Bala" },
-            { label: "List your space", href: "/list-your-space" },
-            { label: "Tools & pricing", href: "/guides#healers" },
-            { label: "Practitioner academy", href: "/guides#healers" },
-            { label: "Stories", href: "/guides#healers" },
-          ]},
-          { h: "Company", l: [
-            { label: "About", href: "/#about" },
-            { label: "Trust & safety", href: "/values" },
-            { label: "Privacy policy", href: "/privacy-policy" },
-            { label: "Journal", href: "/journal" },
-            { label: "Contact", href: "/contact" },
-          ]},
+          {
+            h: "Discover", l: [
+              { label: "All modalities", href: "/#modalities" },
+              { label: "Practitioners", href: "/book" },
+              { label: "The Spaces", href: "/spaces" },
+              { label: "Refer a friend", href: "/account" },
+            ]
+          },
+          {
+            h: "For Healers", l: [
+              { label: "Apply to join", href: "mailto:sahil.dhanani@kusala.in?subject=Practitioner%20Application%20%E2%80%94%20Ku%C5%9Bala" },
+              { label: "List your space", href: "/list-your-space" },
+              { label: "Tools & pricing", href: "/guides#healers" },
+              { label: "Practitioner academy", href: "/guides#healers" },
+              { label: "Stories", href: "/guides#healers" },
+            ]
+          },
+          {
+            h: "Company", l: [
+              { label: "About", href: "/#about" },
+              { label: "Trust & safety", href: "/values" },
+              { label: "Privacy policy", href: "/privacy-policy" },
+              { label: "Journal", href: "/journal" },
+              { label: "Raise a query", href: "/contact" },
+            ]
+          },
         ].map((c) => (
           <div key={c.h}>
             <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium mb-5">{c.h}</div>
