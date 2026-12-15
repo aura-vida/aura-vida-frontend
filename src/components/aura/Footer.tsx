@@ -23,14 +23,20 @@ const Footer = () => (
             { label: "Trust & safety", href: "/values" },
             { label: "Privacy policy", href: "/privacy-policy" },
             { label: "Journal", href: "/journal" },
-            { label: "Contact", href: "mailto:sahil.dhanani@kusala.in?subject=Contact%20Inquiry%20%E2%80%94%20Ku%C5%9Bala" },
+            { label: "Contact", href: "/contact" },
           ]},
         ].map((c) => (
           <div key={c.h}>
             <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-medium mb-5">{c.h}</div>
             <ul className="flex flex-col gap-3">
               {c.l.map((li) => (
-                <li key={li.label}><a href={li.href} className="text-foreground hover:text-accent transition-colors">{li.label}</a></li>
+                <li key={li.label}>
+                  {li.href.startsWith("/") && !li.href.startsWith("/#") ? (
+                    <Link to={li.href} className="text-foreground hover:text-accent transition-colors">{li.label}</Link>
+                  ) : (
+                    <a href={li.href} className="text-foreground hover:text-accent transition-colors">{li.label}</a>
+                  )}
+                </li>
               ))}
             </ul>
           </div>

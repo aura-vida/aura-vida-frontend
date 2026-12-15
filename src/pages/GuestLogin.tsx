@@ -21,6 +21,7 @@ import {
 } from "@/lib/authApi";
 import {
   Calendar,
+  HelpCircle,
   Home,
   Loader2,
   Mail,
@@ -30,6 +31,7 @@ import {
   Users,
   Video,
 } from "lucide-react";
+import { RaiseQueryDialog } from "@/components/aura/RaiseQueryForm";
 
 type GuestStep = "magic" | "email" | "otp" | "bookings";
 
@@ -71,6 +73,7 @@ const GuestLogin = () => {
   const [isGuestAccount, setIsGuestAccount] = useState(true);
   const [bookings, setBookings] = useState<GuestBooking[]>([]);
   const [magicFailed, setMagicFailed] = useState(false);
+  const [queryOpen, setQueryOpen] = useState(false);
 
   const { toast } = useToast();
 
@@ -225,15 +228,26 @@ const GuestLogin = () => {
                   Verified as <span className="font-medium text-foreground">{verifiedEmail}</span>
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleSwitchEmail}
-                className="rounded-full"
-              >
-                Use another email
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setQueryOpen(true)}
+                  className="rounded-full"
+                >
+                  <HelpCircle className="size-3.5 mr-1.5 text-accent" /> Raise a Query
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSwitchEmail}
+                  className="rounded-full"
+                >
+                  Use another email
+                </Button>
+              </div>
             </div>
 
             {isGuestAccount && (
@@ -494,6 +508,12 @@ const GuestLogin = () => {
           </section>
         )}
       </div>
+
+      <RaiseQueryDialog
+        open={queryOpen}
+        onOpenChange={setQueryOpen}
+        defaultEmail={verifiedEmail || email}
+      />
 
       <Footer />
     </main>

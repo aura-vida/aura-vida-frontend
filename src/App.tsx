@@ -20,6 +20,7 @@ import Journal from "./pages/Journal.tsx";
 import EventsPage from "./pages/Events.tsx";
 import SettingsPage from "./pages/Settings.tsx";
 import PartnerSpaces from "./pages/PartnerSpaces.tsx";
+import Contact from "./pages/Contact.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import ProtectedRoute from "./components/aura/ProtectedRoute.tsx";
 import ScrollToTop from "./components/aura/ScrollToTop.tsx";
@@ -75,6 +76,7 @@ const App = () => (
               }
             />
             <Route path="/list-your-space" element={<ListSpace />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/journal" element={<Journal />} />
             <Route path="/blogs" element={<Journal />} />
             <Route path="/journal/:slug" element={<ArticleDetail />} />

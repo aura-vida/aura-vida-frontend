@@ -35,6 +35,7 @@ const Nav = () => {
         <Link to="/spaces" className="hover:text-foreground transition-colors">The Spaces</Link>
         <Link to="/events" className="hover:text-foreground transition-colors">Events</Link>
         <Link to="/journal" className="hover:text-foreground transition-colors">Journal</Link>
+        <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
         {!isPractitioner && !isAdmin && (
           <a href="/guides#healers" className="hover:text-foreground transition-colors">For Healers</a>
         )}
@@ -124,6 +125,7 @@ const Nav = () => {
             Events &amp; Workshops
           </Link>
           <Link onClick={close} to="/journal" className="px-3 py-3 rounded-lg text-sm uppercase tracking-widest text-foreground hover:bg-secondary">Journal</Link>
+          <Link onClick={close} to="/contact" className="px-3 py-3 rounded-lg text-sm uppercase tracking-widest text-foreground hover:bg-secondary">Contact</Link>
           {!isPractitioner && !isAdmin && (
             <a onClick={close} href="/guides#healers" className="px-3 py-3 rounded-lg text-sm uppercase tracking-widest text-foreground hover:bg-secondary">For Healers</a>
           )}

@@ -37,7 +37,9 @@ import {
   Star,
   MessageCircle,
   Ticket,
+  HelpCircle,
 } from "lucide-react";
+import { RaiseQueryDialog } from "@/components/aura/RaiseQueryForm";
 import WellnessThermometer from "@/components/aura/WellnessThermometer";
 import ReferralCard from "@/components/aura/ReferralCard";
 import ClickableDatePicker from "@/components/aura/ClickableDatePicker";
@@ -120,6 +122,7 @@ const Account = () => {
 
   // Event Bookings state
   const [eventBookings, setEventBookings] = useState<EventBooking[]>([]);
+  const [queryOpen, setQueryOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -422,7 +425,7 @@ const Account = () => {
               {profile?.full_name ? `Hello, ${profile.full_name.split(" ")[0]}` : "My sessions"}
             </h1>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             {profile?.practitioner_slug && (
               <Link to="/practitioner">
                 <Button variant="outline" className="rounded-full h-11 px-6 border-foreground/20">Practitioner area</Button>
@@ -433,6 +436,13 @@ const Account = () => {
                 <Button variant="outline" className="rounded-full h-11 px-6 border-foreground/20 mr-1">Admin Dashboard</Button>
               </Link>
             )}
+            <Button
+              variant="outline"
+              onClick={() => setQueryOpen(true)}
+              className="rounded-full h-11 px-5 border-foreground/20"
+            >
+              <HelpCircle className="size-4 mr-2 text-accent" /> Raise a Query
+            </Button>
             <Link to="/settings">
               <Button
                 variant="outline"
@@ -1027,6 +1037,14 @@ const Account = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RaiseQueryDialog
+        open={queryOpen}
+        onOpenChange={setQueryOpen}
+        defaultName={profile?.full_name || ""}
+        defaultEmail={user?.email || ""}
+        defaultPhone={profile?.phone || ""}
+      />
 
       <Footer />
     </main>
