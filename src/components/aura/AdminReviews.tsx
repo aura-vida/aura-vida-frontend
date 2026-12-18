@@ -204,15 +204,12 @@ export default function AdminReviews() {
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <div className="size-8 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center font-display text-xs text-accent font-bold">
-                        {(r.client?.full_name || "C")[0].toUpperCase()}
+                        V
                       </div>
                       <div>
                         <span className="font-medium text-foreground text-sm">
-                          {r.client?.full_name || "Verified Customer"}
+                          Verified Client
                         </span>
-                        {r.client?.email && (
-                          <span className="text-xs text-muted-foreground ml-2">({r.client.email})</span>
-                        )}
                       </div>
                     </div>
 

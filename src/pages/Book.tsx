@@ -791,7 +791,7 @@ const Book = () => {
                               ))}
                             </div>
                             <span className="text-xs font-medium text-foreground">
-                              {rev.client_name || "Verified Client"}
+                              Verified Client
                             </span>
                           </div>
                           <span className="text-[11px] text-muted-foreground">
