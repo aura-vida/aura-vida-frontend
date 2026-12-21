@@ -41,6 +41,7 @@ import { startCheckout } from "@/lib/razorpay";
 import { validateCoupon } from "@/lib/couponsApi";
 import {
   MAX_GROUP_SIZE,
+  BOOKING_FEE_INR,
   formatINR,
   groupTotal,
   sessionTax,
@@ -442,8 +443,9 @@ const Book = () => {
   const spaceGst = (ENABLE_GST && spaceFee) ? spaceFee.gstAmount : 0;
   const totalSpaceCost = ENABLE_GST ? (spaceFee?.totalSpaceCost ?? 0) : spaceSubtotal;
 
-  // Combined total
-  const combinedTotal = practitionerTotalWithTax + totalSpaceCost;
+  // Combined total (includes flat non-refundable ₹99 booking fee once per booking)
+  const bookingFeeInr = practitionerSubtotal > 0 ? BOOKING_FEE_INR : 0;
+  const combinedTotal = practitionerTotalWithTax + totalSpaceCost + bookingFeeInr;
   const credit = user ? Number(profile?.credit_inr ?? 0) : 0;
   const creditApplied = credit > 0 && combinedTotal ? Math.min(credit, Math.max(0, combinedTotal - 100)) : 0;
   const payable = combinedTotal - creditApplied;
@@ -1559,6 +1561,10 @@ const Book = () => {
                     </div>
                   )}
 
+                  <div className="flex items-center justify-between text-muted-foreground">
+                    <span>Booking Fee (Non-refundable)</span>
+                    <span className="font-medium text-foreground">{formatINR(bookingFeeInr)}</span>
+                  </div>
                   {creditApplied > 0 && (
                     <div className="flex items-center justify-between text-accent font-medium pt-1">
                       <span>Referral credit applied</span>

@@ -15,6 +15,8 @@ export interface Appointment {
   group_size: number | null;
   attendees: string[] | null;
   item_id: string;
+  booking_fee_inr?: number;
+  tax_inr?: number;
   // Only populated when status is 'confirmed' or 'completed' — see
   // getUserAppointments on the backend.
   practitioner_whatsapp_number?: string | null;

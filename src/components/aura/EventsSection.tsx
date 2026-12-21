@@ -39,7 +39,7 @@ import {
   type StaticEvent,
   type EventBooking,
 } from "@/lib/eventsApi";
-import { ENABLE_GST } from "@/lib/pricing";
+import { ENABLE_GST, BOOKING_FEE_INR } from "@/lib/pricing";
 
 declare global {
   interface Window {
@@ -91,8 +91,9 @@ const FALLBACK_EVENT: StaticEvent = {
     baseAmount: 2500,
     gstPercentage: ENABLE_GST ? 5 : 0,
     gstAmount: ENABLE_GST ? 125 : 0,
-    totalAmount: ENABLE_GST ? 2625 : 2500,
-    amountPaise: (ENABLE_GST ? 2625 : 2500) * 100,
+    bookingFeeInr: BOOKING_FEE_INR,
+    totalAmount: (ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR,
+    amountPaise: ((ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR) * 100,
     currency: "INR",
   },
 };
@@ -481,7 +482,7 @@ export default function EventsSection() {
                     </span>
                     <div className="flex items-baseline gap-2 mt-0.5">
                       <span className="font-display text-3xl font-medium text-foreground">
-                        ₹{(ENABLE_GST ? breakdown.totalAmount : breakdown.baseAmount).toLocaleString("en-IN")}
+                        ₹{((ENABLE_GST ? breakdown.baseAmount + breakdown.gstAmount : breakdown.baseAmount)).toLocaleString("en-IN")}
                       </span>
                       {ENABLE_GST && breakdown.gstAmount > 0 && (
                         <span className="text-xs text-muted-foreground line-through">
@@ -489,11 +490,11 @@ export default function EventsSection() {
                         </span>
                       )}
                     </div>
-                    {ENABLE_GST && breakdown.gstAmount > 0 && (
-                      <span className="text-[11px] text-muted-foreground block mt-0.5">
-                        ₹{breakdown.baseAmount.toLocaleString("en-IN")} + ₹{breakdown.gstAmount} GST ({breakdown.gstPercentage}%)
-                      </span>
-                    )}
+                    <span className="text-[11px] text-muted-foreground block mt-0.5">
+                      {ENABLE_GST && breakdown.gstAmount > 0
+                        ? `₹${breakdown.baseAmount.toLocaleString("en-IN")} + ₹${breakdown.gstAmount} GST + ₹${breakdown.bookingFeeInr ?? BOOKING_FEE_INR} booking fee`
+                        : `+ ₹${breakdown.bookingFeeInr ?? BOOKING_FEE_INR} booking fee per booking`}
+                    </span>
                     {isBooked && (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
@@ -632,7 +633,7 @@ export default function EventsSection() {
                 </h4>
                 <div className="space-y-1.5 text-xs text-foreground/90">
                   <div className="flex justify-between">
-                    <span>Event Price:</span>
+                    <span>Event Price (per ticket):</span>
                     <span>₹{detailsEvent.pricingBreakdown?.baseAmount?.toLocaleString("en-IN") || "2,500"}</span>
                   </div>
                   {ENABLE_GST && (detailsEvent.pricingBreakdown?.gstAmount || 0) > 0 && (
@@ -641,10 +642,19 @@ export default function EventsSection() {
                       <span>₹{detailsEvent.pricingBreakdown?.gstAmount?.toLocaleString("en-IN") || "125"}</span>
                     </div>
                   )}
+                  <div className="flex justify-between">
+                    <span>Booking Fee (Non-refundable):</span>
+                    <span>₹{(detailsEvent.pricingBreakdown?.bookingFeeInr ?? BOOKING_FEE_INR).toLocaleString("en-IN")}</span>
+                  </div>
                   <div className="flex justify-between pt-2 border-t border-border font-bold text-sm text-foreground">
                     <span>Total Payable:</span>
                     <span className="text-accent">
-                      ₹{(ENABLE_GST ? detailsEvent.pricingBreakdown?.totalAmount : detailsEvent.pricingBreakdown?.baseAmount)?.toLocaleString("en-IN") || "2,500"}
+                      ₹{(
+                        detailsEvent.pricingBreakdown?.totalAmount ??
+                        ((detailsEvent.pricingBreakdown?.baseAmount ?? 2500) +
+                          (ENABLE_GST ? (detailsEvent.pricingBreakdown?.gstAmount ?? 0) : 0) +
+                          (detailsEvent.pricingBreakdown?.bookingFeeInr ?? BOOKING_FEE_INR))
+                      ).toLocaleString("en-IN")}
                     </span>
                   </div>
                 </div>
@@ -690,7 +700,12 @@ export default function EventsSection() {
                     }}
                     className="rounded-full h-11 px-7 bg-primary text-primary-foreground hover:bg-primary/90"
                   >
-                    Book Seat for ₹{(ENABLE_GST ? detailsEvent.pricingBreakdown?.totalAmount : detailsEvent.pricingBreakdown?.baseAmount)?.toLocaleString("en-IN") || "2,500"}
+                    Book Seat for ₹{(
+                      detailsEvent.pricingBreakdown?.totalAmount ??
+                      ((detailsEvent.pricingBreakdown?.baseAmount ?? 2500) +
+                        (ENABLE_GST ? (detailsEvent.pricingBreakdown?.gstAmount ?? 0) : 0) +
+                        (detailsEvent.pricingBreakdown?.bookingFeeInr ?? BOOKING_FEE_INR))
+                    ).toLocaleString("en-IN")}
                   </Button>
                 )}
               </DialogFooter>
@@ -707,7 +722,8 @@ export default function EventsSection() {
             const subtotal = unitPrice * ticketQuantity;
             const gstRate = ENABLE_GST ? 5 : 0;
             const gstAmount = ENABLE_GST ? Math.round(subtotal * 0.05) : 0;
-            const totalPayable = subtotal + gstAmount;
+            const bookingFeeInr = bookingEvent.pricingBreakdown?.bookingFeeInr ?? BOOKING_FEE_INR;
+            const totalPayable = subtotal + gstAmount + bookingFeeInr;
 
             return (
               <form onSubmit={handleProceedToPayment} className="space-y-5">
@@ -839,6 +855,10 @@ export default function EventsSection() {
                         <span>₹{gstAmount.toLocaleString("en-IN")}</span>
                       </div>
                     )}
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Booking Fee (Non-refundable):</span>
+                      <span>₹{bookingFeeInr.toLocaleString("en-IN")}</span>
+                    </div>
                     <div className="flex justify-between pt-2 border-t border-border font-bold text-sm text-foreground">
                       <span>Total Payable:</span>
                       <span className="text-emerald-700 font-display text-base">

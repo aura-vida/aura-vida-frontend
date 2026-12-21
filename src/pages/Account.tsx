@@ -526,6 +526,11 @@ const Account = () => {
                           Base: ₹{Number(eb.base_amount).toLocaleString("en-IN")} + {eb.gst_percentage}% GST (₹{Number(eb.gst_amount).toLocaleString("en-IN")})
                         </span>
                       )}
+                      {Number(eb.booking_fee_inr) > 0 && (
+                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+                          Includes ₹{Number(eb.booking_fee_inr).toLocaleString("en-IN")} booking fee (non-refundable)
+                        </span>
+                      )}
                       <span className="text-[10px] text-emerald-700 font-medium block mt-0.5">
                         Payment: {eb.payment_status}
                       </span>
@@ -926,28 +931,44 @@ const Account = () => {
             const paidInr = cancelModalBooking.amount > 10000
               ? Math.round(cancelModalBooking.amount / 100)
               : cancelModalBooking.amount;
-            const { subtotal, tax } = splitTaxInclusiveTotal(paidInr);
+            const bookingFeeInr = Math.max(0, Number(cancelModalBooking.booking_fee_inr ?? 0));
+            const explicitTaxInr = cancelModalBooking.tax_inr != null
+              ? Math.max(0, Number(cancelModalBooking.tax_inr))
+              : null;
+            const remainingAfterBookingFee = Math.max(0, paidInr - bookingFeeInr);
+            const tax = explicitTaxInr !== null
+              ? Math.min(remainingAfterBookingFee, explicitTaxInr)
+              : splitTaxInclusiveTotal(remainingAfterBookingFee).tax;
+            const refundable = Math.max(0, remainingAfterBookingFee - tax);
             return (
               <div className="rounded-2xl border border-border bg-card p-4 text-xs space-y-1.5">
                 <div className="flex items-center justify-between text-muted-foreground">
                   <span>Total paid</span>
-                  <span className="text-foreground font-medium">₹{(subtotal + tax).toLocaleString("en-IN")}</span>
+                  <span className="text-foreground font-medium">₹{paidInr.toLocaleString("en-IN")}</span>
                 </div>
-                {tax > 0 && (
+                {(tax > 0 || bookingFeeInr > 0) && (
                   <>
                     <div className="flex items-center justify-between text-muted-foreground pl-3">
                       <span>— Session price (refundable)</span>
-                      <span>₹{subtotal.toLocaleString("en-IN")}</span>
+                      <span>₹{refundable.toLocaleString("en-IN")}</span>
                     </div>
-                    <div className="flex items-center justify-between text-muted-foreground pl-3">
-                      <span>— Tax (non-refundable)</span>
-                      <span>₹{tax.toLocaleString("en-IN")}</span>
-                    </div>
+                    {bookingFeeInr > 0 && (
+                      <div className="flex items-center justify-between text-muted-foreground pl-3">
+                        <span>— Booking fee (non-refundable)</span>
+                        <span>₹{bookingFeeInr.toLocaleString("en-IN")}</span>
+                      </div>
+                    )}
+                    {tax > 0 && (
+                      <div className="flex items-center justify-between text-muted-foreground pl-3">
+                        <span>— Tax (non-refundable)</span>
+                        <span>₹{tax.toLocaleString("en-IN")}</span>
+                      </div>
+                    )}
                   </>
                 )}
                 <div className="flex items-center justify-between pt-1.5 border-t border-border font-medium">
                   <span className="text-foreground">You'll be refunded</span>
-                  <span className="text-accent">₹{subtotal.toLocaleString("en-IN")}</span>
+                  <span className="text-accent">₹{refundable.toLocaleString("en-IN")}</span>
                 </div>
               </div>
             );

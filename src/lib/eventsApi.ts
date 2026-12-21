@@ -4,6 +4,7 @@ export interface EventPricingBreakdown {
   baseAmount: number;
   gstPercentage: number;
   gstAmount: number;
+  bookingFeeInr?: number;
   totalAmount: number;
   amountPaise: number;
   currency: string;
@@ -53,6 +54,7 @@ export interface EventBooking {
   base_amount: number;
   gst_percentage: number;
   gst_amount: number;
+  booking_fee_inr?: number;
   total_amount: number;
   currency: string;
   razorpay_order_id: string;

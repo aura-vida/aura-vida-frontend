@@ -18,6 +18,10 @@ export const SESSION_TAX_RATE = ENABLE_GST ? ORIGINAL_SESSION_TAX_RATE : 0;
 // Space GST — mirrors SPACE_GST_RATE in backend/src/config/spacePricing.js
 export const SPACE_GST_RATE = ENABLE_GST ? ORIGINAL_SPACE_GST_RATE : 0;
 
+// Flat platform booking fee (non-refundable, once per booking across sessions and events)
+// Keep in sync with BOOKING_FEE_INR in backend payment.controller.js / event.model.js
+export const BOOKING_FEE_INR = 99;
+
 export const parsePrice = (price?: string) =>
   price ? Number(price.replace(/[^\d]/g, "")) : 0;
 
