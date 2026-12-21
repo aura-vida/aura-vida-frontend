@@ -40,7 +40,7 @@ export default function PrivacyPolicy() {
           </h1>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Calendar className="size-4 text-accent" />
-            <span>Last updated: 19th November 2026</span>
+            <span>Last updated: 21st December 2026</span>
           </div>
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed pt-2">
             This Privacy Policy explains how <strong className="text-foreground font-medium">Kusala Wellness LLP</strong> (“Kuśala”, “we”, “us”) collects, uses, shares and protects your personal information when you use the Kuśala website (<a href="https://kusala.in" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4 hover:text-accent/80">kusala.in</a>), our mobile app, and our events and pop-ups (together, the “Services”). Kuśala is a platform that helps you discover independent wellness guides and book sessions with them.
@@ -87,10 +87,25 @@ export default function PrivacyPolicy() {
               <h3 className="font-medium text-foreground text-lg">Information you give us</h3>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong className="text-foreground">Account details:</strong> your name, email address and phone number, which we use to create your account and send one-time passwords.
+                  <strong className="text-foreground">Account details:</strong> your name, email address and (optionally) phone number. We use your email to create your account, sign you in with a password or a one-time code, and send booking updates.
                 </li>
                 <li>
                   <strong className="text-foreground">Booking details:</strong> the guide and craft you choose, whether the session is online or in person, your preferred dates and times, and any notes you choose to share.
+                </li>
+                <li>
+                  <strong className="text-foreground">Session location:</strong> if you choose an at-home session, your address and PIN code, which we share with your guide so they can reach you. We also use your PIN code to show partner spaces near you.
+                </li>
+                <li>
+                  <strong className="text-foreground">Group bookings:</strong> if you book a group session, the names and email addresses of the people you add, so we can send them the session details and meeting link. Please add someone only if they have agreed to it.
+                </li>
+                <li>
+                  <strong className="text-foreground">Guest bookings:</strong> if you book without an account, your email address and booking details. You can verify your email later to view these bookings or link them to a new account.
+                </li>
+                <li>
+                  <strong className="text-foreground">Photos:</strong> images you choose from your photo library, such as a profile photo, service photos or photos of a space. We access only the photos you select.
+                </li>
+                <li>
+                  <strong className="text-foreground">Referrals and credits:</strong> your referral code, who referred you or whom you referred, and your Kuśala credit balance.
                 </li>
                 <li>
                   <strong className="text-foreground">Billing details:</strong> your name, address and GST details, if you provide them for an invoice.
@@ -108,13 +123,7 @@ export default function PrivacyPolicy() {
               <h3 className="font-medium text-foreground text-lg">Information collected automatically</h3>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong className="text-foreground">Device and usage information:</strong> your device model, operating system, app version, IP address, the screens and pages you view, and crash reports.
-                </li>
-                <li>
-                  <strong className="text-foreground">Notification token:</strong> so we can send you push notifications if you allow them.
-                </li>
-                <li>
-                  <strong className="text-foreground">Location:</strong> only if you allow it, to show guides near you.
+                  <strong className="text-foreground">Device and network information:</strong> your device model, operating system, app version and IP address, processed in standard server requests when you use the Services.
                 </li>
               </ul>
             </div>
@@ -132,6 +141,16 @@ export default function PrivacyPolicy() {
                 Some of what you share when booking or messaging may relate to your emotional, mental or physical wellbeing. Please share only what you are comfortable with. We use this information only to arrange your session and to support you. Kuśala is not a medical service, and our guides are independent practitioners who may keep their own session notes under their own responsibility.
               </p>
             </div>
+
+            <div className="space-y-3 pt-2">
+              <h3 className="font-medium text-foreground text-lg">Information from guides and space partners</h3>
+              <p>
+                If you apply to be a guide, we collect your name, email, mobile and WhatsApp number, craft, city, bio and pricing. If approved, your name, photo, bio, crafts, pricing and reviews are shown publicly on Kuśala. Your WhatsApp number and studio address are shared with clients who have a confirmed booking with you.
+              </p>
+              <p>
+                If you list a space, we collect your contact details, the space address and PIN code, photos, amenities and opening hours. Approved listings are shown publicly.
+              </p>
+            </div>
           </section>
 
           {/* Section 3 */}
@@ -139,7 +158,7 @@ export default function PrivacyPolicy() {
             <h2 className="font-display text-2xl text-foreground">3. How we use your information</h2>
             <p>We use your information to:</p>
             <ul className="list-disc pl-5 space-y-2">
-              <li>Create and manage your account, and verify your phone number or email;</li>
+              <li>Create and manage your account, and verify your email address;</li>
               <li>Arrange, confirm and remind you about bookings, and pass the details your guide needs to them;</li>
               <li>Process payments, apply offers and issue invoices;</li>
               <li>Answer your questions and provide customer support;</li>
@@ -157,7 +176,13 @@ export default function PrivacyPolicy() {
                 <strong className="text-foreground">The guide you book:</strong> We share your name, contact details and the booking details needed for your session.
               </li>
               <li>
-                <strong className="text-foreground">Service providers:</strong> Companies that help us run the Services, such as hosting and database providers, Google Firebase (sign-in, analytics and notifications), and Razorpay. They may use your information only to provide their services to us.
+                <strong className="text-foreground">Service providers:</strong> Companies that help us run the Services, such as hosting, database, authentication and storage providers (including Supabase and AWS), email delivery providers, and Razorpay. They may use your information only to provide their services to us.
+              </li>
+              <li>
+                <strong className="text-foreground">Video meeting providers:</strong> For online sessions, we create a session room link on <strong className="text-foreground">Jitsi Meet</strong> and share that link with you and your guide so you can join the session.
+              </li>
+              <li>
+                <strong className="text-foreground">Other users:</strong> Reviews you post are shown publicly as submitted by a “Verified Client” (without displaying your name). Group session participants may see the names of the other attendees.
               </li>
               <li>
                 <strong className="text-foreground">Authorities:</strong> Where the law requires it, or to protect the rights and safety of our users or others.
@@ -195,7 +220,8 @@ export default function PrivacyPolicy() {
               <li>Ask to see the personal information we hold about you;</li>
               <li>Ask us to correct or update it;</li>
               <li>Delete your account in the app (<Link to="/settings" className="text-accent underline underline-offset-4">Settings &gt; Delete account</Link>) or by emailing us, after which we will delete your information, except what we must keep by law;</li>
-              <li>Withdraw your consent to marketing messages or push notifications at any time, using the link in a message or your device settings; and</li>
+              <li>Withdraw your consent to marketing messages at any time, using the link in a message or by contacting us;</li>
+              <li>Nominate another person to exercise your rights on your behalf in the event of your death or incapacity; and</li>
               <li>Make a complaint to our Grievance Officer (details below). If you are not satisfied with our response, you may approach the authority set up under applicable law.</li>
             </ul>
             <p>
@@ -228,6 +254,9 @@ export default function PrivacyPolicy() {
             <p>
               We use reasonable technical and organisational measures to protect your information. No system is completely secure, so we cannot guarantee absolute security. Please keep your account details and one-time passwords private.
             </p>
+            <p>
+              On your device, the app stores your sign-in token in secure storage (iOS Keychain or Android Keystore). Signing out removes it.
+            </p>
           </section>
 
           {/* Section 11 */}
@@ -235,6 +264,9 @@ export default function PrivacyPolicy() {
             <h2 className="font-display text-2xl text-foreground">11. Links to other sites</h2>
             <p>
               The Services may link to websites or services run by others, including our guides. We are not responsible for their privacy practices, so please read their individual policies.
+            </p>
+            <p>
+              When you contact a guide through WhatsApp or join an online session through a third-party video service, that service’s own privacy policy applies.
             </p>
           </section>
 
@@ -261,6 +293,9 @@ export default function PrivacyPolicy() {
                 <a href="mailto:sahil.dhanani@kusala.in" className="text-accent underline underline-offset-4 hover:text-accent/80">
                   sahil.dhanani@kusala.in
                 </a>
+              </div>
+              <div>
+                <strong className="text-foreground">Postal Address:</strong> Kusala Wellness LLP, Mumbai, Maharashtra, India
               </div>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground pt-2">
