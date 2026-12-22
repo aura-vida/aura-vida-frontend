@@ -49,6 +49,7 @@ export interface StaticEvent {
   whatToExpect: string[];
   goodToKnow: string[];
   image: string;
+  video?: string;
   pricingBreakdown: EventPricingBreakdown;
 }
 

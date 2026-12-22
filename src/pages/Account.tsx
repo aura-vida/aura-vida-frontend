@@ -142,8 +142,7 @@ const Account = () => {
     "the-art-of-unwinding": {
       date: "Saturday, 30th January 2027",
       isoDate: "2027-01-30",
-      time: "11:00 AM – 1:00 PM or 2:00 PM – 4:00 PM (Choose one session)",
-      sessionOptions: ["11:00 AM – 1:00 PM", "2:00 PM – 4:00 PM"],
+      time: "11:00 AM – 1:00 PM",
       duration: "2 hours",
       venue: "The Quorum, Lower Parel, Mumbai",
       status: "Limited Seats Available",

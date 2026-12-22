@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Calendar,
@@ -198,6 +198,7 @@ const FALLBACK_EVENTS: StaticEvent[] = [
       "Joining link shared after booking.",
     ],
     image: "/images/events/vandana-melwani.jpg",
+    video: "/videos/events/tarot-taster-vandana-web.mp4",
     pricingBreakdown: {
       baseAmount: 499,
       gstPercentage: ENABLE_GST ? 5 : 0,
@@ -235,8 +236,7 @@ const FALLBACK_EVENTS: StaticEvent[] = [
     schedule: {
       date: "Saturday, 30th January 2027",
       isoDate: "2027-01-30",
-      time: "11:00 AM – 1:00 PM or 2:00 PM – 4:00 PM (Choose one session)",
-      sessionOptions: ["11:00 AM – 1:00 PM", "2:00 PM – 4:00 PM"],
+      time: "11:00 AM – 1:00 PM",
       duration: "2 hours",
       venue: "The Quorum, Lower Parel, Mumbai",
       status: "Limited Seats Available",
@@ -273,11 +273,10 @@ const FALLBACK_EVENTS: StaticEvent[] = [
     ],
     goodToKnow: [
       "No prior experience needed.",
-      "Choose one of two sessions; both include the pelvic tilt work and the sound bath.",
       "Wear comfortable clothing you can move and lie down in.",
       "Mats provided.",
     ],
-    image: "/images/events/sonique-soul.jpg",
+    image: "/images/events/dr-drashti-shah.jpg",
     pricingBreakdown: {
       baseAmount: 2500,
       gstPercentage: ENABLE_GST ? 5 : 0,
@@ -363,6 +362,35 @@ const loadRazorpayScript = () =>
     script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
+
+function EventPreviewVideo({ src, poster }: { src: string; poster?: string }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = false;
+    el.play().catch(() => {
+      // Browser autoplay policy blocked unmuted playback; fall back to muted autoplay so video starts by default
+      el.muted = true;
+      el.play().catch(() => {});
+    });
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      poster={poster}
+      autoPlay
+      loop
+      controls
+      playsInline
+      preload="auto"
+      className="w-full max-h-[380px] object-contain mx-auto"
+    />
+  );
+}
 
 export default function EventsSection() {
   const { user, profile } = useAuth();
@@ -871,6 +899,16 @@ export default function EventsSection() {
                   <span>{detailsEvent.schedule.venue}</span>
                 </div>
               </div>
+
+              {/* Video Preview (when available) */}
+              {detailsEvent.video && (
+                <div className="space-y-2">
+                  <h4 className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">Workshop Preview</h4>
+                  <div className="rounded-2xl overflow-hidden border border-border/80 bg-black/95 shadow-soft">
+                    <EventPreviewVideo src={detailsEvent.video} poster={detailsEvent.image} />
+                  </div>
+                </div>
+              )}
 
               {/* Description */}
               <div className="space-y-3">
