@@ -12,21 +12,31 @@ export interface EventPricingBreakdown {
   ticketQuantity?: number;
 }
 
+export interface EventGuide {
+  name: string;
+  craft: string;
+  slug?: string;
+  photo?: string;
+}
+
+export interface EventExpectSection {
+  title: string;
+  items: string[];
+}
+
 export interface StaticEvent {
   id: string;
   title: string;
   subtitle: string;
-  guide: {
-    name: string;
-    craft: string;
-    slug?: string;
-    photo?: string;
-  };
+  badge?: string;
+  guide: EventGuide;
+  guides?: EventGuide[];
   description: string;
   schedule: {
     date: string;
     isoDate: string;
     time: string;
+    sessionOptions?: string[];
     duration: string;
     venue: string;
     status: string;
@@ -35,6 +45,7 @@ export interface StaticEvent {
     basePriceInr: number;
     currency: string;
   };
+  expectSections?: EventExpectSection[];
   whatToExpect: string[];
   goodToKnow: string[];
   image: string;
@@ -55,6 +66,7 @@ export interface EventBooking {
   gst_percentage: number;
   gst_amount: number;
   booking_fee_inr?: number;
+  session_slot?: string;
   total_amount: number;
   currency: string;
   razorpay_order_id: string;
@@ -71,6 +83,8 @@ export interface CreateEventOrderPayload {
   customerEmail: string;
   customerPhone: string;
   ticketQuantity?: number;
+  dietaryRequirements?: string;
+  sessionSlot?: string;
 }
 
 export interface CreateEventOrderResponse {

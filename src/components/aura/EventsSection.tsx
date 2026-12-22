@@ -47,18 +47,260 @@ declare global {
   }
 }
 
-const FALLBACK_EVENT: StaticEvent = {
-  id: "breathe-release-return",
-  title: "Breathe. Release. Return.",
-  subtitle: "A guided breathwork workshop with Neelam Chheda",
-  guide: {
-    name: "Neelam Chheda",
-    craft: "Breathwork & Elemental Healing",
-    slug: "neelam-chheda",
-    photo: "/images/journal/neelam-chheda.jpg",
+const FALLBACK_EVENTS: StaticEvent[] = [
+  {
+    id: "the-gut-feeling",
+    title: "The Gut Feeling",
+    subtitle: "A curated gut wellness workshop with Johann Arora and Janvi Chitalia",
+    badge: "Curated Gut Wellness Workshop",
+    guide: {
+      name: "Johann Arora & Janvi Chitalia",
+      craft: "Craniosacral & Yoga Therapy · Integrative Gut Microbiome Nutrition",
+      photo: "/images/events/johann-arora.jpg",
+    },
+    guides: [
+      {
+        name: "Johann Arora",
+        craft: "Craniosacral Therapist & Celebrity Yoga Therapist",
+        photo: "/images/events/johann-arora.jpg",
+      },
+      {
+        name: "Janvi Chitalia",
+        craft: "Integrative Gut Microbiome Coach & Functional Medicine Nutritionist",
+        photo: "/images/events/janvi-chitalia.png",
+      },
+    ],
+    description:
+      "Ever noticed that stress shows up in your stomach first? Your gut and your nervous system are in constant conversation, and when one is unsettled, the other feels it. Learning to listen to both can change how you eat, breathe and feel.\n\nJoin Johann Arora, a craniosacral therapist and celebrity yoga therapist, and Janvi Chitalia, an integrative gut microbiome coach and functional medicine nutritionist, for a slow, hands-on morning exploring gut health through the body and the plate. You'll leave with simple practices to calm your system and a clearer, kinder way of eating for your gut. Then we'll sit down together for a Sattvic lunch.",
+    schedule: {
+      date: "Sunday, 17th January 2027",
+      isoDate: "2027-01-17",
+      time: "11:00 AM – 12:30 PM, followed by a Sattvic lunch",
+      duration: "90 minutes + Sattvic lunch",
+      venue: "Aum Wellness, Worli, Mumbai",
+      status: "Limited Seats Available",
+    },
+    pricing: {
+      basePriceInr: 2500,
+      currency: "INR",
+    },
+    expectSections: [
+      {
+        title: "With Johann: the body",
+        items: [
+          "How the gut and brain are connected, including the vagus nerve, the gut's own nervous system and the stress response",
+          "A gentle contraction and softening practice to release held tension",
+          "Diaphragm awareness, and how the way we breathe connects to the emotions we hold",
+          "Somatic pendulation, a simple way to work with discomfort without forcing it",
+          "A rest and digest meditation to close",
+        ],
+      },
+      {
+        title: "With Janvi: the plate",
+        items: [
+          "Your gut microbiome, simply explained",
+          "Everyday foods that feed and calm your gut",
+          "How what you eat shapes sleep, mood and stress",
+          "Building a better relationship with food, without rigid diet plans",
+          "Habits that last, and how to handle lapses",
+        ],
+      },
+      {
+        title: "Followed by",
+        items: [
+          "A Sattvic lunch: light, seasonal and gut-friendly",
+        ],
+      },
+    ],
+    whatToExpect: [
+      "How the gut and brain are connected, including the vagus nerve, the gut's own nervous system and the stress response",
+      "A gentle contraction and softening practice to release held tension",
+      "Diaphragm awareness, and how the way we breathe connects to the emotions we hold",
+      "Somatic pendulation, a simple way to work with discomfort without forcing it",
+      "A rest and digest meditation to close",
+      "Your gut microbiome, simply explained",
+      "Everyday foods that feed and calm your gut",
+      "How what you eat shapes sleep, mood and stress",
+      "Building a better relationship with food, without rigid diet plans",
+      "Habits that last, and how to handle lapses",
+      "A Sattvic lunch: light, seasonal and gut-friendly",
+    ],
+    goodToKnow: [
+      "No prior experience needed.",
+      "Wear comfortable clothing; you may be lying down or sitting on a mat.",
+      "Please let us know about any dietary requirements when you book.",
+    ],
+    image: "/images/events/johann-arora.jpg",
+    pricingBreakdown: {
+      baseAmount: 2500,
+      gstPercentage: ENABLE_GST ? 5 : 0,
+      gstAmount: ENABLE_GST ? 125 : 0,
+      bookingFeeInr: BOOKING_FEE_INR,
+      totalAmount: (ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR,
+      amountPaise: ((ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR) * 100,
+      currency: "INR",
+    },
   },
-  description:
-    "Most of us carry more than we realise: tension in the body, a mind that won’t settle, emotions we never found time to feel. Breathwork gives your body a safe, simple way to let go.\n\nJoin Neelam Chheda, a breathwork guide who works with all five elements, for a 2-hour workshop. You’ll learn the technique, then be guided through a deep breathwork journey. You’ll leave feeling lighter, calmer and more connected to yourself.",
+  {
+    id: "read-the-cards-trust-yourself",
+    title: "Read the Cards. Trust Yourself.",
+    subtitle: "A live tarot taster with Vandana Melwani",
+    badge: "60-Minute Live Tarot Taster",
+    guide: {
+      name: "Vandana Melwani",
+      craft: "Tarot Reader on Kuśala",
+      slug: "vandana-melwani",
+      photo: "/images/events/vandana-melwani.jpg",
+    },
+    description:
+      "Tarot isn't about predicting the future. It's a way to pause, reflect and hear what you already know. With the right guidance, anyone can learn to read the cards.\n\nJoin Vandana Melwani, a tarot reader on Kuśala, for a live 60-minute taster session. You'll experience how she teaches before committing to a full course, and leave with a feel for how the cards can become a tool for clarity and self-reflection.",
+    schedule: {
+      date: "Wednesday, 27th January 2027",
+      isoDate: "2027-01-27",
+      time: "7:00 PM – 8:00 PM",
+      duration: "60 minutes",
+      venue: "Online",
+      status: "Limited Seats Available",
+    },
+    pricing: {
+      basePriceInr: 499,
+      currency: "INR",
+    },
+    expectSections: [
+      {
+        title: "During the live session",
+        items: [
+          "A short introduction to tarot and how a reading works",
+          "A first look at the Major Arcana, the cards at the heart of the deck",
+          "A live demonstration of a simple 3-card spread",
+          "Time for your questions",
+          "An overview of the full learning path, so you can decide if it's right for you",
+        ],
+      },
+      {
+        title: "The full path (optional, after the taster)",
+        items: [
+          "Month 1: Major Arcana & 3-card spreads, a standalone 4-week module, ₹2,499",
+          "Months 2–4: optional, ₹2,499 per month",
+          "Full 4-month track: ₹8,999",
+        ],
+      },
+    ],
+    whatToExpect: [
+      "A short introduction to tarot and how a reading works",
+      "A first look at the Major Arcana, the cards at the heart of the deck",
+      "A live demonstration of a simple 3-card spread",
+      "Time for your questions",
+      "An overview of the full learning path, so you can decide if it's right for you",
+    ],
+    goodToKnow: [
+      "No prior experience needed.",
+      "Joining link shared after booking.",
+    ],
+    image: "/images/events/vandana-melwani.jpg",
+    pricingBreakdown: {
+      baseAmount: 499,
+      gstPercentage: ENABLE_GST ? 5 : 0,
+      gstAmount: ENABLE_GST ? 25 : 0,
+      bookingFeeInr: BOOKING_FEE_INR,
+      totalAmount: (ENABLE_GST ? 524 : 499) + BOOKING_FEE_INR,
+      amountPaise: ((ENABLE_GST ? 524 : 499) + BOOKING_FEE_INR) * 100,
+      currency: "INR",
+    },
+  },
+  {
+    id: "the-art-of-unwinding",
+    title: "The Art of Unwinding",
+    subtitle: "The Human Reset and Resonance Experience by Kuśala, with Dr Drashti Shah and Sonique Soul",
+    badge: "2-Hour Reset & Sound Bath",
+    guide: {
+      name: "Dr Drashti Shah & Sonique Soul",
+      craft: "Fascia Health & Physiotherapy · Sound Healing Resonance",
+      photo: "/images/events/dr-drashti-shah.jpg",
+    },
+    guides: [
+      {
+        name: "Dr Drashti Shah",
+        craft: "Fascia Health Specialist & Physiotherapist",
+        photo: "/images/events/dr-drashti-shah.jpg",
+      },
+      {
+        name: "Sonique Soul",
+        craft: "Sound Healers & Gong Resonance Collective",
+        photo: "/images/events/sonique-soul.jpg",
+      },
+    ],
+    description:
+      "Hours at a desk, long commutes, carrying stress in your shoulders and hips: our bodies hold on to more than we realise. Much of that tension settles deep in the pelvis and the fascia around it, quietly shaping how we stand, sit, breathe and feel.\n\nJoin Dr Drashti Shah, a fascia health specialist and physiotherapist, and the sound healers of Sonique Soul for a two-hour reset that works on two levels. First, you'll release physical tension through guided pelvic tilt work. Then you'll let your nervous system settle with a deep sound bath. You'll leave with a few simple movements to keep using at home, and the feeling of having finally switched off.",
+    schedule: {
+      date: "Saturday, 30th January 2027",
+      isoDate: "2027-01-30",
+      time: "11:00 AM – 1:00 PM or 2:00 PM – 4:00 PM (Choose one session)",
+      sessionOptions: ["11:00 AM – 1:00 PM", "2:00 PM – 4:00 PM"],
+      duration: "2 hours",
+      venue: "The Quorum, Lower Parel, Mumbai",
+      status: "Limited Seats Available",
+    },
+    pricing: {
+      basePriceInr: 2500,
+      currency: "INR",
+    },
+    expectSections: [
+      {
+        title: "With Dr Drashti: the body",
+        items: [
+          "Why tension collects in the pelvis, hips and lower back, and how fascia plays a part",
+          "Guided pelvic tilt work to gently realign and release",
+          "Simple posture and movement cues you can use every day",
+          "Time for your questions",
+        ],
+      },
+      {
+        title: "With Sonique Soul: the resonance",
+        items: [
+          "A deep sound bath with gongs and other healing instruments",
+          "Guided rest to let the body absorb the work and the mind quieten",
+        ],
+      },
+    ],
+    whatToExpect: [
+      "Why tension collects in the pelvis, hips and lower back, and how fascia plays a part",
+      "Guided pelvic tilt work to gently realign and release",
+      "Simple posture and movement cues you can use every day",
+      "Time for your questions",
+      "A deep sound bath with gongs and other healing instruments",
+      "Guided rest to let the body absorb the work and the mind quieten",
+    ],
+    goodToKnow: [
+      "No prior experience needed.",
+      "Choose one of two sessions; both include the pelvic tilt work and the sound bath.",
+      "Wear comfortable clothing you can move and lie down in.",
+      "Mats provided.",
+    ],
+    image: "/images/events/sonique-soul.jpg",
+    pricingBreakdown: {
+      baseAmount: 2500,
+      gstPercentage: ENABLE_GST ? 5 : 0,
+      gstAmount: ENABLE_GST ? 125 : 0,
+      bookingFeeInr: BOOKING_FEE_INR,
+      totalAmount: (ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR,
+      amountPaise: ((ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR) * 100,
+      currency: "INR",
+    },
+  },
+  {
+    id: "breathe-release-return",
+    title: "Breathe. Release. Return.",
+    subtitle: "A guided breathwork workshop with Neelam Chheda",
+    badge: "2-Hour Breathwork Workshop",
+    guide: {
+      name: "Neelam Chheda",
+      craft: "Breathwork & Elemental Healing",
+      slug: "neelam-chheda",
+      photo: "/images/journal/neelam-chheda.jpg",
+    },
+    description:
+      "Most of us carry more than we realise: tension in the body, a mind that won’t settle, emotions we never found time to feel. Breathwork gives your body a safe, simple way to let go.\n\nJoin Neelam Chheda, a breathwork guide who works with all five elements, for a 2-hour workshop. You’ll learn the technique, then be guided through a deep breathwork journey. You’ll leave feeling lighter, calmer and more connected to yourself.",
     schedule: {
       date: "Sunday, 6 December 2026",
       isoDate: "2026-12-06",
@@ -67,36 +309,37 @@ const FALLBACK_EVENT: StaticEvent = {
       venue: "Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai",
       status: "The event is now over.",
     },
-  pricing: {
-    basePriceInr: 2500,
-    currency: "INR",
+    pricing: {
+      basePriceInr: 2500,
+      currency: "INR",
+    },
+    whatToExpect: [
+      "A short introduction to breathwork and what may come up, such as tingling, emotion, laughter or stillness.",
+      "A step-by-step demonstration of the technique.",
+      "A guided breathwork journey with music.",
+      "Deep relaxation to bring you back gently.",
+      "A short sharing circle.",
+      "Two simple practices to take home: The 40 CCB breath (1 minute a round), and a daily solar plexus balance exercise (1 to 2 minutes).",
+    ],
+    goodToKnow: [
+      "No prior experience needed.",
+      "Wear comfortable clothes and bring a water bottle.",
+      "Eye covers are provided.",
+      "Not suitable for people who are pregnant or have epilepsy, heart conditions or recent surgery.",
+      "Please message us before booking if you're unsure about suitability.",
+    ],
+    image: "/images/journal/neelam-chheda.jpg",
+    pricingBreakdown: {
+      baseAmount: 2500,
+      gstPercentage: ENABLE_GST ? 5 : 0,
+      gstAmount: ENABLE_GST ? 125 : 0,
+      bookingFeeInr: BOOKING_FEE_INR,
+      totalAmount: (ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR,
+      amountPaise: ((ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR) * 100,
+      currency: "INR",
+    },
   },
-  whatToExpect: [
-    "A short introduction to breathwork and what may come up, such as tingling, emotion, laughter or stillness.",
-    "A step-by-step demonstration of the technique.",
-    "A guided breathwork journey with music.",
-    "Deep relaxation to bring you back gently.",
-    "A short sharing circle.",
-    "Two simple practices to take home: The 40 CCB breath (1 minute a round), and a daily solar plexus balance exercise (1 to 2 minutes).",
-  ],
-  goodToKnow: [
-    "No prior experience needed.",
-    "Wear comfortable clothes and bring a water bottle.",
-    "Eye covers are provided.",
-    "Not suitable for people who are pregnant or have epilepsy, heart conditions or recent surgery.",
-    "Please message us before booking if you're unsure about suitability.",
-  ],
-  image: "/images/journal/neelam-chheda.jpg",
-  pricingBreakdown: {
-    baseAmount: 2500,
-    gstPercentage: ENABLE_GST ? 5 : 0,
-    gstAmount: ENABLE_GST ? 125 : 0,
-    bookingFeeInr: BOOKING_FEE_INR,
-    totalAmount: (ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR,
-    amountPaise: ((ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR) * 100,
-    currency: "INR",
-  },
-};
+];
 
 const isEventOver = (event: StaticEvent): boolean => {
   if (/\b(over|ended|past|closed|completed)\b/i.test(event.schedule?.status || "")) {
@@ -126,7 +369,7 @@ export default function EventsSection() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [events, setEvents] = useState<StaticEvent[]>([FALLBACK_EVENT]);
+  const [events, setEvents] = useState<StaticEvent[]>(FALLBACK_EVENTS);
   const [loading, setLoading] = useState(false);
   const [bookedEventIds, setBookedEventIds] = useState<Set<string>>(new Set());
   const [ticketsByEventId, setTicketsByEventId] = useState<Record<string, number>>({});
@@ -141,6 +384,8 @@ export default function EventsSection() {
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [selectedSession, setSelectedSession] = useState("");
+  const [dietaryRequirements, setDietaryRequirements] = useState("");
   const [isPaying, setIsPaying] = useState(false);
 
   // Success Confirmation State
@@ -150,7 +395,15 @@ export default function EventsSection() {
     listEvents()
       .then((res) => {
         if (res.events && res.events.length > 0) {
-          setEvents(res.events);
+          const backendById = new Map(res.events.map((evt) => [evt.id, evt]));
+          const merged = FALLBACK_EVENTS.map((fe) => backendById.get(fe.id) || fe);
+          const fallbackIds = new Set(FALLBACK_EVENTS.map((fe) => fe.id));
+          res.events.forEach((evt) => {
+            if (!fallbackIds.has(evt.id)) {
+              merged.unshift(evt);
+            }
+          });
+          setEvents(merged);
         }
       })
       .catch((err) => {
@@ -225,6 +478,8 @@ export default function EventsSection() {
     setCustomerName(profile?.full_name || user.email?.split("@")[0] || "");
     setCustomerEmail(user.email || "");
     setCustomerPhone(profile?.phone || "");
+    setSelectedSession(event.schedule.sessionOptions?.[0] || "");
+    setDietaryRequirements("");
   };
 
   const handleProceedToPayment = async (e: React.FormEvent) => {
@@ -260,6 +515,8 @@ export default function EventsSection() {
         customerEmail: customerEmail.trim(),
         customerPhone: customerPhone.trim(),
         ticketQuantity,
+        ...(selectedSession ? { sessionSlot: selectedSession } : {}),
+        ...(dietaryRequirements.trim() ? { dietaryRequirements: dietaryRequirements.trim() } : {}),
       });
 
       // 3. Close the Radix Dialog BEFORE opening Razorpay modal.
@@ -400,14 +657,26 @@ export default function EventsSection() {
                 <img
                   src={event.image || "/images/journal/neelam-chheda.jpg"}
                   alt={event.title}
-                  className="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-cover object-top transform hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-                <div className="absolute bottom-6 left-6 right-6 text-white space-y-1.5">
+                <div className="absolute bottom-6 left-6 right-6 text-white space-y-2">
+                  {event.guides && event.guides.length > 1 && (
+                    <div className="flex items-center -space-x-2.5">
+                      {event.guides.map((g) => (
+                        <img
+                          key={g.name}
+                          src={g.photo}
+                          alt={g.name}
+                          className="size-12 rounded-full object-cover object-top border-2 border-white/90 bg-white shadow-md"
+                        />
+                      ))}
+                    </div>
+                  )}
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-xs font-medium text-white/90">
-                    <Sparkles className="size-3 text-accent" />
-                    <span>Guide: {event.guide.name}</span>
+                    <Sparkles className="size-3 text-accent shrink-0" />
+                    <span>{event.guides && event.guides.length > 1 ? `Guides: ${event.guide.name}` : `Guide: ${event.guide.name}`}</span>
                   </div>
                   <p className="text-xs text-white/80 font-light">{event.guide.craft}</p>
                 </div>
@@ -568,7 +837,7 @@ export default function EventsSection() {
             <div className="space-y-6">
               <DialogHeader>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-semibold w-fit mb-2">
-                  <Sparkles className="size-3.5" /> 2-Hour Breathwork Workshop
+                  <Sparkles className="size-3.5" /> {detailsEvent.badge || detailsEvent.schedule.duration || "Wellness Workshop"}
                 </div>
                 <DialogTitle className="font-display text-2xl md:text-3xl">
                   {detailsEvent.title}
@@ -577,6 +846,30 @@ export default function EventsSection() {
                   {detailsEvent.subtitle}
                 </DialogDescription>
               </DialogHeader>
+
+              {/* Hosts strip when multiple hosts exist */}
+              {detailsEvent.guides && detailsEvent.guides.length > 0 && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {detailsEvent.guides.map((g) => (
+                    <div
+                      key={g.name}
+                      className="flex items-center gap-3 p-3 rounded-2xl bg-secondary/40 border border-border/60"
+                    >
+                      {g.photo && (
+                        <img
+                          src={g.photo}
+                          alt={g.name}
+                          className="size-12 rounded-full object-cover object-top border border-border bg-white shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground truncate">{g.name}</p>
+                        <p className="text-[11px] text-muted-foreground leading-snug">{g.craft}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Schedule Info Box */}
               <div className="p-4 rounded-2xl bg-secondary/50 border border-border/70 space-y-2 text-xs md:text-sm">
@@ -599,16 +892,34 @@ export default function EventsSection() {
               </div>
 
               {/* What to Expect */}
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <h4 className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">What to Expect</h4>
-                <ul className="space-y-2 text-sm text-foreground/80">
-                  {detailsEvent.whatToExpect.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                {detailsEvent.expectSections && detailsEvent.expectSections.length > 0 ? (
+                  <div className="space-y-4">
+                    {detailsEvent.expectSections.map((section) => (
+                      <div key={section.title} className="space-y-2">
+                        <h5 className="text-sm font-semibold text-foreground">{section.title}</h5>
+                        <ul className="space-y-2 text-sm text-foreground/80">
+                          {section.items.map((item, idx) => (
+                            <li key={idx} className="flex items-start gap-2.5">
+                              <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <ul className="space-y-2 text-sm text-foreground/80">
+                    {detailsEvent.whatToExpect.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               {/* Good to Know */}
@@ -735,9 +1046,38 @@ export default function EventsSection() {
                     {bookingEvent.title}
                   </DialogTitle>
                   <DialogDescription className="text-xs text-muted-foreground">
-                    {bookingEvent.schedule.date} · {bookingEvent.schedule.time}
+                    {bookingEvent.schedule.date} · {selectedSession || bookingEvent.schedule.time}
                   </DialogDescription>
                 </DialogHeader>
+
+                {/* Session Time Picker when an event offers multiple slots */}
+                {bookingEvent.schedule.sessionOptions && bookingEvent.schedule.sessionOptions.length > 0 && (
+                  <div className="p-4 rounded-2xl bg-secondary/40 border border-border/80 space-y-2.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                      <Clock className="size-3.5 text-accent" /> Choose Your Session
+                    </Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {bookingEvent.schedule.sessionOptions.map((slot) => {
+                        const active = selectedSession === slot;
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            disabled={isPaying}
+                            onClick={() => setSelectedSession(slot)}
+                            className={`rounded-xl px-3.5 py-2.5 text-xs font-medium border text-left transition-all cursor-pointer ${
+                              active
+                                ? "border-accent bg-accent/10 text-accent shadow-xs"
+                                : "border-border bg-card text-foreground hover:border-accent/50"
+                            }`}
+                          >
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Existing Booking Notice */}
                 {bookedEventIds.has(bookingEvent.id) && (
@@ -837,6 +1177,21 @@ export default function EventsSection() {
                       className="rounded-2xl h-11 text-xs"
                     />
                   </div>
+
+                  {bookingEvent.goodToKnow.some((item) => /dietary/i.test(item)) && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="evt_dietary" className="text-xs font-medium text-muted-foreground">
+                        Dietary Requirements / Notes (Optional)
+                      </Label>
+                      <Input
+                        id="evt_dietary"
+                        value={dietaryRequirements}
+                        onChange={(e) => setDietaryRequirements(e.target.value)}
+                        placeholder="e.g. Allergies, vegan, gluten-free, or special notes"
+                        className="rounded-2xl h-11 text-xs"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Exact Pricing Breakdown */}
@@ -958,6 +1313,12 @@ export default function EventsSection() {
                       {confirmedBooking.booking_status}
                     </Badge>
                   </div>
+                  {confirmedBooking.session_slot && (
+                    <div className="col-span-2">
+                      <span className="text-muted-foreground block text-[10px] uppercase">Selected Session</span>
+                      <span className="font-medium text-foreground">{confirmedBooking.session_slot}</span>
+                    </div>
+                  )}
                   <div className="col-span-2">
                     <span className="text-muted-foreground block text-[10px] uppercase">Payment Ref</span>
                     <span className="font-mono text-[10px] text-muted-foreground truncate block">

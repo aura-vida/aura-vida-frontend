@@ -54,7 +54,7 @@ import { cancelAppointment, rescheduleAppointment, getAvailableSlots, completeAp
 import { startCheckout } from "@/lib/razorpay";
 import { splitTaxInclusiveTotal, ENABLE_GST } from "@/lib/pricing";
 import { submitReview, listMyReviews, type Review } from "@/lib/reviewsApi";
-import { getMyEventBookings, type EventBooking } from "@/lib/eventsApi";
+import { getMyEventBookings, listEvents, type EventBooking, type StaticEvent } from "@/lib/eventsApi";
 
 const getTomorrowDate = () => {
   const d = new Date();
@@ -122,7 +122,58 @@ const Account = () => {
 
   // Event Bookings state
   const [eventBookings, setEventBookings] = useState<EventBooking[]>([]);
+  const [eventsById, setEventsById] = useState<Record<string, StaticEvent["schedule"]>>({
+    "the-gut-feeling": {
+      date: "Sunday, 17th January 2027",
+      isoDate: "2027-01-17",
+      time: "11:00 AM – 12:30 PM, followed by a Sattvic lunch",
+      duration: "90 minutes + Sattvic lunch",
+      venue: "Aum Wellness, Worli, Mumbai",
+      status: "Limited Seats Available",
+    },
+    "read-the-cards-trust-yourself": {
+      date: "Wednesday, 27th January 2027",
+      isoDate: "2027-01-27",
+      time: "7:00 PM – 8:00 PM",
+      duration: "60 minutes",
+      venue: "Online",
+      status: "Limited Seats Available",
+    },
+    "the-art-of-unwinding": {
+      date: "Saturday, 30th January 2027",
+      isoDate: "2027-01-30",
+      time: "11:00 AM – 1:00 PM or 2:00 PM – 4:00 PM (Choose one session)",
+      sessionOptions: ["11:00 AM – 1:00 PM", "2:00 PM – 4:00 PM"],
+      duration: "2 hours",
+      venue: "The Quorum, Lower Parel, Mumbai",
+      status: "Limited Seats Available",
+    },
+    "breathe-release-return": {
+      date: "Sunday, 6 December 2026",
+      isoDate: "2026-12-06",
+      time: "11:00 AM – 1:00 PM",
+      duration: "2 hours",
+      venue: "Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai",
+      status: "The event is now over.",
+    },
+  });
   const [queryOpen, setQueryOpen] = useState(false);
+
+  useEffect(() => {
+    listEvents()
+      .then((res) => {
+        if (res.events && res.events.length > 0) {
+          setEventsById((prev) => {
+            const next = { ...prev };
+            res.events.forEach((evt) => {
+              next[evt.id] = evt.schedule;
+            });
+            return next;
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -476,7 +527,9 @@ const Account = () => {
             </div>
 
             <div className="grid gap-4">
-              {eventBookings.map((eb) => (
+              {eventBookings.map((eb) => {
+                const evtSchedule = eventsById[eb.event_id];
+                return (
                 <article
                   key={eb.id}
                   className="rounded-[2rem] border border-border bg-card p-6 md:p-7 shadow-soft space-y-4"
@@ -499,15 +552,19 @@ const Account = () => {
                         </Badge>
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs md:text-sm text-foreground font-medium mt-2">
-                        <Calendar className="size-4 text-accent" />
-                        <span>Sunday, 6 December 2026 · 11:00 AM – 1:00 PM</span>
-                      </div>
+                      {evtSchedule && (
+                        <>
+                          <div className="flex items-center gap-2 text-xs md:text-sm text-foreground font-medium mt-2">
+                            <Calendar className="size-4 text-accent" />
+                            <span>{evtSchedule.date} · {eb.session_slot || evtSchedule.time}</span>
+                          </div>
 
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
-                        <MapPin className="size-3.5 text-accent" />
-                        <span>Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai</span>
-                      </div>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
+                            <MapPin className="size-3.5 text-accent" />
+                            <span>{evtSchedule.venue}</span>
+                          </div>
+                        </>
+                      )}
 
                       <div className="text-[11px] text-muted-foreground mt-2">
                         Attendee: <span className="font-medium text-foreground">{eb.customer_name}</span> · {eb.customer_email}
@@ -544,7 +601,8 @@ const Account = () => {
                     </div>
                   )}
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
