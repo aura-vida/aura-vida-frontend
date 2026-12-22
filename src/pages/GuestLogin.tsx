@@ -19,6 +19,7 @@ import {
   verifyGuestAccess,
   type GuestBooking,
 } from "@/lib/authApi";
+import { listEvents, type EventBooking, type StaticEvent } from "@/lib/eventsApi";
 import {
   Calendar,
   HelpCircle,
@@ -27,6 +28,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Ticket,
   UserPlus,
   Users,
   Video,
@@ -72,10 +74,62 @@ const GuestLogin = () => {
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const [isGuestAccount, setIsGuestAccount] = useState(true);
   const [bookings, setBookings] = useState<GuestBooking[]>([]);
+  const [eventBookings, setEventBookings] = useState<EventBooking[]>([]);
+  const [eventsById, setEventsById] = useState<Record<string, StaticEvent["schedule"]>>({
+    "the-gut-feeling": {
+      date: "Sunday, 17th January 2027",
+      isoDate: "2027-01-17",
+      time: "11:00 AM – 12:30 PM, followed by a Sattvic lunch",
+      duration: "90 minutes + Sattvic lunch",
+      venue: "Aum Wellness, Worli, Mumbai",
+      status: "Limited Seats Available",
+    },
+    "read-the-cards-trust-yourself": {
+      date: "Wednesday, 27th January 2027",
+      isoDate: "2027-01-27",
+      time: "7:00 PM – 8:00 PM",
+      duration: "60 minutes",
+      venue: "Online",
+      status: "Limited Seats Available",
+    },
+    "the-art-of-unwinding": {
+      date: "Saturday, 30th January 2027",
+      isoDate: "2027-01-30",
+      time: "11:00 AM – 1:00 PM or 2:00 PM – 4:00 PM (Choose one session)",
+      sessionOptions: ["11:00 AM – 1:00 PM", "2:00 PM – 4:00 PM"],
+      duration: "2 hours",
+      venue: "The Quorum, Lower Parel, Mumbai",
+      status: "Limited Seats Available",
+    },
+    "breathe-release-return": {
+      date: "Sunday, 6 December 2026",
+      isoDate: "2026-12-06",
+      time: "11:00 AM – 1:00 PM",
+      duration: "2 hours",
+      venue: "Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai",
+      status: "The event is now over.",
+    },
+  });
   const [magicFailed, setMagicFailed] = useState(false);
   const [queryOpen, setQueryOpen] = useState(false);
 
   const { toast } = useToast();
+
+  useEffect(() => {
+    listEvents()
+      .then((res) => {
+        if (res.events && res.events.length > 0) {
+          setEventsById((prev) => {
+            const next = { ...prev };
+            res.events.forEach((evt) => {
+              next[evt.id] = evt.schedule;
+            });
+            return next;
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -90,6 +144,7 @@ const GuestLogin = () => {
       setVerifiedEmail(res.email || expectedEmail || "");
       setIsGuestAccount(res.isGuestAccount);
       setBookings(res.bookings || []);
+      setEventBookings(res.eventBookings || []);
       setStep("bookings");
       return true;
     } catch {
@@ -273,11 +328,11 @@ const GuestLogin = () => {
               <div className="py-16 text-center text-muted-foreground flex items-center justify-center gap-2 text-sm">
                 <Loader2 className="size-4 animate-spin" /> Loading your bookings…
               </div>
-            ) : bookings.length === 0 ? (
+            ) : bookings.length === 0 && eventBookings.length === 0 ? (
               <div className="rounded-[2rem] border border-border bg-card p-10 text-center space-y-4 shadow-soft">
                 <p className="font-display text-2xl text-foreground">No bookings found yet</p>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                  We didn’t find any confirmed sessions under <span className="font-medium text-foreground">{verifiedEmail}</span> yet.
+                  We didn’t find any confirmed sessions or events under <span className="font-medium text-foreground">{verifiedEmail}</span> yet.
                 </p>
                 <Link to="/book">
                   <Button className="rounded-full bg-primary text-primary-foreground mt-2">
@@ -286,6 +341,71 @@ const GuestLogin = () => {
                 </Link>
               </div>
             ) : (
+              <div className="space-y-8">
+                {eventBookings.length > 0 && (
+                  <div className="space-y-4">
+                    <h2 className="font-display text-2xl text-foreground flex items-center gap-2">
+                      <Ticket className="size-5 text-accent" /> Your Booked Events &amp; Workshops
+                    </h2>
+                    <div className="space-y-4">
+                      {eventBookings.map((eb) => {
+                        const evtSchedule = eventsById[eb.event_id];
+                        return (
+                          <article key={eb.id} className="rounded-[2rem] border border-border bg-card p-7 shadow-soft space-y-4">
+                            <div className="flex flex-wrap items-start justify-between gap-4">
+                              <div className="space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                  <h3 className="font-display text-2xl text-foreground">{eb.event_name}</h3>
+                                  <Badge
+                                    variant="outline"
+                                    className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full"
+                                  >
+                                    {eb.booking_status}
+                                  </Badge>
+                                  <Badge
+                                    variant="secondary"
+                                    className="bg-accent/10 text-accent border border-accent/20 text-[10px] font-semibold px-2.5 py-0.5 rounded-full"
+                                  >
+                                    {eb.ticket_quantity || 1} Ticket{(eb.ticket_quantity || 1) > 1 ? "s" : ""}
+                                  </Badge>
+                                </div>
+
+                                {evtSchedule && (
+                                  <>
+                                    <div className="flex items-center gap-2 text-sm font-medium text-foreground pt-1">
+                                      <Calendar className="size-4 text-accent" />
+                                      <span>{evtSchedule.date} · {eb.session_slot || evtSchedule.time}</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                                      <MapPin className="size-4 text-accent" />
+                                      <span>{evtSchedule.venue}</span>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+
+                              <div className="text-right">
+                                <div className="font-display text-2xl text-foreground">
+                                  ₹{Number(eb.total_amount || 0).toLocaleString("en-IN")}
+                                </div>
+                                <span className="text-[11px] text-muted-foreground block">
+                                  ₹{Number(eb.ticket_price || Math.round(Number(eb.base_amount) / (eb.ticket_quantity || 1))).toLocaleString("en-IN")} / ticket
+                                </span>
+                                {Number(eb.booking_fee_inr) > 0 && (
+                                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+                                    Includes ₹{Number(eb.booking_fee_inr).toLocaleString("en-IN")} booking fee (non-refundable)
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {bookings.length > 0 && (
               <div className="space-y-5">
                 {bookings.map((b) => {
                   const Icon = modeIcon(b.mode);
@@ -374,6 +494,8 @@ const GuestLogin = () => {
                     </article>
                   );
                 })}
+              </div>
+                )}
               </div>
             )}
           </section>

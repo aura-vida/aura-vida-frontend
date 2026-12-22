@@ -79,9 +79,9 @@ export interface EventBooking {
 
 export interface CreateEventOrderPayload {
   eventId: string;
-  customerName: string;
   customerEmail: string;
-  customerPhone: string;
+  customerName?: string;
+  customerPhone?: string;
   ticketQuantity?: number;
   dietaryRequirements?: string;
   sessionSlot?: string;

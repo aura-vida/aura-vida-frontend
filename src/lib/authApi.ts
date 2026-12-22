@@ -1,3 +1,4 @@
+import type { EventBooking } from "@/lib/eventsApi";
 import { api, ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from "@/lib/api";
 
 export const AUTH_USER_KEY = "aura_auth_user";
@@ -266,7 +267,7 @@ export const getGuestBookings = (token?: string) => {
   if (!guestToken) {
     return Promise.reject(new Error("Guest verification required. Please verify your email."));
   }
-  return api<{ email: string; isGuestAccount: boolean; bookings: GuestBooking[] }>("/api/guest/bookings", {
+  return api<{ email: string; isGuestAccount: boolean; bookings: GuestBooking[]; eventBookings?: EventBooking[] }>("/api/guest/bookings", {
     headers: {
       "X-Guest-Token": guestToken,
     },

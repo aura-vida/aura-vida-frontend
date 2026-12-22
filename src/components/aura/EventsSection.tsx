@@ -458,26 +458,18 @@ export default function EventsSection() {
     };
   }, [refreshBookedEvents]);
 
-  // Handle open booking with authentication
+  // Handle open booking for both authenticated users and guests
   const handleOpenBooking = (event: StaticEvent) => {
     if (isEventOver(event)) {
       toast.info("The event is now over.");
       return;
     }
 
-    // 1. Require Authentication: Unauthenticated users are redirected to login
-    if (!user) {
-      toast.info("Please sign in to book your workshop seat.");
-      const redirectUrl = `${location.pathname}${location.search}${location.hash || "#events"}`;
-      navigate(`/auth?view=signin&redirect=${encodeURIComponent(redirectUrl)}`);
-      return;
-    }
-
     setTicketQuantity(1);
     setBookingEvent(event);
-    setCustomerName(profile?.full_name || user.email?.split("@")[0] || "");
-    setCustomerEmail(user.email || "");
-    setCustomerPhone(profile?.phone || "");
+    setCustomerName(user ? (profile?.full_name || user.email?.split("@")[0] || "") : "");
+    setCustomerEmail(user?.email || "");
+    setCustomerPhone(user ? (profile?.phone || "") : "");
     setSelectedSession(event.schedule.sessionOptions?.[0] || "");
     setDietaryRequirements("");
   };
@@ -486,17 +478,14 @@ export default function EventsSection() {
     e.preventDefault();
     if (!bookingEvent) return;
 
-    if (!user) {
-      toast.info("Please sign in to proceed with payment.");
-      const redirectUrl = `${location.pathname}${location.search}${location.hash || "#events"}`;
-      navigate(`/auth?view=signin&redirect=${encodeURIComponent(redirectUrl)}`);
+    const trimmedEmail = customerEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      toast.error("Please enter a valid email address.");
       return;
     }
 
-    if (!customerName.trim() || !customerEmail.trim() || !customerPhone.trim()) {
-      toast.error("Please fill in your name, email, and phone number.");
-      return;
-    }
+    const trimmedName = customerName.trim();
+    const trimmedPhone = customerPhone.trim();
 
     const currentEvent = bookingEvent;
     setIsPaying(true);
@@ -511,9 +500,9 @@ export default function EventsSection() {
       // 2. Call backend to create Razorpay Order with multiple ticket support
       const orderRes = await createEventOrder({
         eventId: currentEvent.id,
-        customerName: customerName.trim(),
-        customerEmail: customerEmail.trim(),
-        customerPhone: customerPhone.trim(),
+        customerEmail: trimmedEmail,
+        ...(trimmedName ? { customerName: trimmedName } : {}),
+        ...(trimmedPhone ? { customerPhone: trimmedPhone } : {}),
         ticketQuantity,
         ...(selectedSession ? { sessionSlot: selectedSession } : {}),
         ...(dietaryRequirements.trim() ? { dietaryRequirements: dietaryRequirements.trim() } : {}),
@@ -533,9 +522,9 @@ export default function EventsSection() {
         description: `${currentEvent.title} (${ticketQuantity} Ticket${ticketQuantity > 1 ? "s" : ""})`,
         order_id: orderRes.orderId,
         prefill: {
-          name: customerName,
-          email: customerEmail,
-          contact: customerPhone,
+          ...(trimmedName ? { name: trimmedName } : {}),
+          email: trimmedEmail,
+          ...(trimmedPhone ? { contact: trimmedPhone } : {}),
         },
         theme: {
           color: "#0d9488",
@@ -1039,9 +1028,19 @@ export default function EventsSection() {
             return (
               <form onSubmit={handleProceedToPayment} className="space-y-5">
                 <DialogHeader>
-                  <span className="text-[10px] uppercase tracking-wider text-accent font-semibold">
-                    Secure Workshop Registration
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] uppercase tracking-wider text-accent font-semibold">
+                      Secure Workshop Registration
+                    </span>
+                    {!user && (
+                      <Link
+                        to={`/auth?view=signin&redirect=${encodeURIComponent(`${location.pathname}${location.search}${location.hash || "#events"}`)}`}
+                        className="text-[11px] text-primary hover:underline font-medium"
+                      >
+                        Already have an account? Sign in
+                      </Link>
+                    )}
+                  </div>
                   <DialogTitle className="font-display text-2xl">
                     {bookingEvent.title}
                   </DialogTitle>
@@ -1049,6 +1048,12 @@ export default function EventsSection() {
                     {bookingEvent.schedule.date} · {selectedSession || bookingEvent.schedule.time}
                   </DialogDescription>
                 </DialogHeader>
+
+                {!user && (
+                  <p className="text-[11px] text-muted-foreground rounded-2xl bg-secondary/40 px-3.5 py-2.5 border border-border/60">
+                    Booking as a guest — only your email address is required. We’ll send your workshop confirmation there, no password needed.
+                  </p>
+                )}
 
                 {/* Session Time Picker when an event offers multiple slots */}
                 {bookingEvent.schedule.sessionOptions && bookingEvent.schedule.sessionOptions.length > 0 && (
@@ -1136,22 +1141,8 @@ export default function EventsSection() {
                 {/* Contact Information Fields */}
                 <div className="space-y-3.5">
                   <div className="space-y-1.5">
-                    <Label htmlFor="evt_name" className="text-xs font-medium flex items-center gap-1.5">
-                      <User className="size-3.5 text-accent" /> Full Name
-                    </Label>
-                    <Input
-                      id="evt_name"
-                      required
-                      value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="e.g. Neelam Dave"
-                      className="rounded-2xl h-11 text-xs"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
                     <Label htmlFor="evt_email" className="text-xs font-medium flex items-center gap-1.5">
-                      <Mail className="size-3.5 text-accent" /> Email Address
+                      <Mail className="size-3.5 text-accent" /> Email Address {!user && <span className="text-destructive">*</span>}
                     </Label>
                     <Input
                       id="evt_email"
@@ -1165,12 +1156,26 @@ export default function EventsSection() {
                   </div>
 
                   <div className="space-y-1.5">
+                    <Label htmlFor="evt_name" className="text-xs font-medium flex items-center gap-1.5">
+                      <User className="size-3.5 text-accent" /> Full Name {!user && <span className="text-muted-foreground font-normal">(Optional)</span>}
+                    </Label>
+                    <Input
+                      id="evt_name"
+                      required={Boolean(user)}
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="e.g. Neelam Dave"
+                      className="rounded-2xl h-11 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
                     <Label htmlFor="evt_phone" className="text-xs font-medium flex items-center gap-1.5">
-                      <Phone className="size-3.5 text-accent" /> Phone Number (WhatsApp updates)
+                      <Phone className="size-3.5 text-accent" /> Phone Number {!user && <span className="text-muted-foreground font-normal">(Optional)</span>}
                     </Label>
                     <Input
                       id="evt_phone"
-                      required
+                      required={Boolean(user)}
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="e.g. +91 9876543210"
@@ -1329,9 +1334,16 @@ export default function EventsSection() {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <Link to="/account" className="flex-1">
+                <Link
+                  to={
+                    user
+                      ? "/account"
+                      : `/guest-login?email=${encodeURIComponent(confirmedBooking.customer_email || customerEmail.trim())}`
+                  }
+                  className="flex-1"
+                >
                   <Button variant="outline" className="rounded-full h-11 text-xs w-full">
-                    View in My Sessions
+                    {user ? "View in My Sessions" : "View Booking via Guest Login"}
                   </Button>
                 </Link>
                 <Button
