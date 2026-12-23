@@ -50,8 +50,12 @@ export interface StaticEvent {
   goodToKnow: string[];
   image: string;
   video?: string;
+  sortOrder?: number;
+  isActive?: boolean;
   pricingBreakdown: EventPricingBreakdown;
 }
+
+export type KusalaEvent = StaticEvent;
 
 export interface EventBooking {
   id: string;
@@ -68,6 +72,7 @@ export interface EventBooking {
   gst_amount: number;
   booking_fee_inr?: number;
   session_slot?: string;
+  event_schedule?: StaticEvent["schedule"];
   total_amount: number;
   currency: string;
   razorpay_order_id: string;
@@ -131,6 +136,42 @@ export interface EventBookingStatusResponse {
  */
 export async function listEvents() {
   return api<{ events: StaticEvent[] }>("/api/events");
+}
+
+/**
+ * Admin: Fetch all events including inactive ones
+ */
+export async function listAdminEvents() {
+  return api<{ events: StaticEvent[] }>("/api/events/admin/all");
+}
+
+/**
+ * Admin: Create a new event
+ */
+export async function createEvent(payload: Partial<StaticEvent> & { title: string }) {
+  return api<{ event: StaticEvent }>("/api/events", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+/**
+ * Admin: Update an existing event
+ */
+export async function updateEvent(eventId: string, payload: Partial<StaticEvent>) {
+  return api<{ event: StaticEvent }>(`/api/events/${encodeURIComponent(eventId)}`, {
+    method: "PATCH",
+    body: payload,
+  });
+}
+
+/**
+ * Admin: Delete (or soft-deactivate) an event
+ */
+export async function deleteEvent(eventId: string, soft = false) {
+  return api<{ deleted?: boolean; event?: StaticEvent }>(`/api/events/${encodeURIComponent(eventId)}${soft ? "?soft=true" : ""}`, {
+    method: "DELETE",
+  });
 }
 
 /**

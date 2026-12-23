@@ -122,40 +122,7 @@ const Account = () => {
 
   // Event Bookings state
   const [eventBookings, setEventBookings] = useState<EventBooking[]>([]);
-  const [eventsById, setEventsById] = useState<Record<string, StaticEvent["schedule"]>>({
-    "the-gut-feeling": {
-      date: "Sunday, 17th January 2027",
-      isoDate: "2027-01-17",
-      time: "11:00 AM – 12:30 PM, followed by a Sattvic lunch",
-      duration: "90 minutes + Sattvic lunch",
-      venue: "Aum Wellness, Worli, Mumbai",
-      status: "Limited Seats Available",
-    },
-    "read-the-cards-trust-yourself": {
-      date: "Wednesday, 27th January 2027",
-      isoDate: "2027-01-27",
-      time: "7:00 PM – 8:00 PM",
-      duration: "60 minutes",
-      venue: "Online",
-      status: "Limited Seats Available",
-    },
-    "the-art-of-unwinding": {
-      date: "Saturday, 30th January 2027",
-      isoDate: "2027-01-30",
-      time: "11:00 AM – 1:00 PM",
-      duration: "2 hours",
-      venue: "The Quorum, Lower Parel, Mumbai",
-      status: "Limited Seats Available",
-    },
-    "breathe-release-return": {
-      date: "Sunday, 6 December 2026",
-      isoDate: "2026-12-06",
-      time: "11:00 AM – 1:00 PM",
-      duration: "2 hours",
-      venue: "Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai",
-      status: "The event is now over.",
-    },
-  });
+  const [eventsById, setEventsById] = useState<Record<string, StaticEvent["schedule"]>>({});
   const [queryOpen, setQueryOpen] = useState(false);
 
   useEffect(() => {
@@ -527,7 +494,7 @@ const Account = () => {
 
             <div className="grid gap-4">
               {eventBookings.map((eb) => {
-                const evtSchedule = eventsById[eb.event_id];
+                const evtSchedule = eventsById[eb.event_id] || eb.event_schedule;
                 return (
                 <article
                   key={eb.id}

@@ -47,299 +47,6 @@ declare global {
   }
 }
 
-const FALLBACK_EVENTS: StaticEvent[] = [
-  {
-    id: "the-gut-feeling",
-    title: "The Gut Feeling",
-    subtitle: "A curated gut wellness workshop with Johann Arora and Janvi Chitalia",
-    badge: "Curated Gut Wellness Workshop",
-    guide: {
-      name: "Johann Arora & Janvi Chitalia",
-      craft: "Craniosacral & Yoga Therapy · Integrative Gut Microbiome Nutrition",
-      photo: "/images/events/johann-arora.jpg",
-    },
-    guides: [
-      {
-        name: "Johann Arora",
-        craft: "Craniosacral Therapist & Celebrity Yoga Therapist",
-        photo: "/images/events/johann-arora.jpg",
-      },
-      {
-        name: "Janvi Chitalia",
-        craft: "Integrative Gut Microbiome Coach & Functional Medicine Nutritionist",
-        photo: "/images/events/janvi-chitalia.png",
-      },
-    ],
-    description:
-      "Ever noticed that stress shows up in your stomach first? Your gut and your nervous system are in constant conversation, and when one is unsettled, the other feels it. Learning to listen to both can change how you eat, breathe and feel.\n\nJoin Johann Arora, a craniosacral therapist and celebrity yoga therapist, and Janvi Chitalia, an integrative gut microbiome coach and functional medicine nutritionist, for a slow, hands-on morning exploring gut health through the body and the plate. You'll leave with simple practices to calm your system and a clearer, kinder way of eating for your gut. Then we'll sit down together for a Sattvic lunch.",
-    schedule: {
-      date: "Sunday, 17th January 2027",
-      isoDate: "2027-01-17",
-      time: "11:00 AM – 12:30 PM, followed by a Sattvic lunch",
-      duration: "90 minutes + Sattvic lunch",
-      venue: "Aum Wellness, Worli, Mumbai",
-      status: "Limited Seats Available",
-    },
-    pricing: {
-      basePriceInr: 2500,
-      currency: "INR",
-    },
-    expectSections: [
-      {
-        title: "With Johann: the body",
-        items: [
-          "How the gut and brain are connected, including the vagus nerve, the gut's own nervous system and the stress response",
-          "A gentle contraction and softening practice to release held tension",
-          "Diaphragm awareness, and how the way we breathe connects to the emotions we hold",
-          "Somatic pendulation, a simple way to work with discomfort without forcing it",
-          "A rest and digest meditation to close",
-        ],
-      },
-      {
-        title: "With Janvi: the plate",
-        items: [
-          "Your gut microbiome, simply explained",
-          "Everyday foods that feed and calm your gut",
-          "How what you eat shapes sleep, mood and stress",
-          "Building a better relationship with food, without rigid diet plans",
-          "Habits that last, and how to handle lapses",
-        ],
-      },
-      {
-        title: "Followed by",
-        items: [
-          "A Sattvic lunch: light, seasonal and gut-friendly",
-        ],
-      },
-    ],
-    whatToExpect: [
-      "How the gut and brain are connected, including the vagus nerve, the gut's own nervous system and the stress response",
-      "A gentle contraction and softening practice to release held tension",
-      "Diaphragm awareness, and how the way we breathe connects to the emotions we hold",
-      "Somatic pendulation, a simple way to work with discomfort without forcing it",
-      "A rest and digest meditation to close",
-      "Your gut microbiome, simply explained",
-      "Everyday foods that feed and calm your gut",
-      "How what you eat shapes sleep, mood and stress",
-      "Building a better relationship with food, without rigid diet plans",
-      "Habits that last, and how to handle lapses",
-      "A Sattvic lunch: light, seasonal and gut-friendly",
-    ],
-    goodToKnow: [
-      "No prior experience needed.",
-      "Wear comfortable clothing; you may be lying down or sitting on a mat.",
-      "Please let us know about any dietary requirements when you book.",
-    ],
-    image: "/images/events/johann-arora.jpg",
-    pricingBreakdown: {
-      baseAmount: 2500,
-      gstPercentage: ENABLE_GST ? 5 : 0,
-      gstAmount: ENABLE_GST ? 125 : 0,
-      bookingFeeInr: BOOKING_FEE_INR,
-      totalAmount: (ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR,
-      amountPaise: ((ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR) * 100,
-      currency: "INR",
-    },
-  },
-  {
-    id: "read-the-cards-trust-yourself",
-    title: "Read the Cards. Trust Yourself.",
-    subtitle: "A live tarot taster with Vandana Melwani",
-    badge: "60-Minute Live Tarot Taster",
-    guide: {
-      name: "Vandana Melwani",
-      craft: "Tarot Reader on Kuśala",
-      slug: "vandana-melwani",
-      photo: "/images/events/vandana-melwani.jpg",
-    },
-    description:
-      "Tarot isn't about predicting the future. It's a way to pause, reflect and hear what you already know. With the right guidance, anyone can learn to read the cards.\n\nJoin Vandana Melwani, a tarot reader on Kuśala, for a live 60-minute taster session. You'll experience how she teaches before committing to a full course, and leave with a feel for how the cards can become a tool for clarity and self-reflection.",
-    schedule: {
-      date: "Wednesday, 27th January 2027",
-      isoDate: "2027-01-27",
-      time: "7:00 PM – 8:00 PM",
-      duration: "60 minutes",
-      venue: "Online",
-      status: "Limited Seats Available",
-    },
-    pricing: {
-      basePriceInr: 499,
-      currency: "INR",
-    },
-    expectSections: [
-      {
-        title: "During the live session",
-        items: [
-          "A short introduction to tarot and how a reading works",
-          "A first look at the Major Arcana, the cards at the heart of the deck",
-          "A live demonstration of a simple 3-card spread",
-          "Time for your questions",
-          "An overview of the full learning path, so you can decide if it's right for you",
-        ],
-      },
-      {
-        title: "The full path (optional, after the taster)",
-        items: [
-          "Month 1: Major Arcana & 3-card spreads, a standalone 4-week module, ₹2,499",
-          "Months 2–4: optional, ₹2,499 per month",
-          "Full 4-month track: ₹8,999",
-        ],
-      },
-    ],
-    whatToExpect: [
-      "A short introduction to tarot and how a reading works",
-      "A first look at the Major Arcana, the cards at the heart of the deck",
-      "A live demonstration of a simple 3-card spread",
-      "Time for your questions",
-      "An overview of the full learning path, so you can decide if it's right for you",
-    ],
-    goodToKnow: [
-      "No prior experience needed.",
-      "Joining link shared after booking.",
-    ],
-    image: "/images/events/vandana-melwani.jpg",
-    video: "/videos/events/tarot-taster-vandana-web.mp4",
-    pricingBreakdown: {
-      baseAmount: 499,
-      gstPercentage: ENABLE_GST ? 5 : 0,
-      gstAmount: ENABLE_GST ? 25 : 0,
-      bookingFeeInr: BOOKING_FEE_INR,
-      totalAmount: (ENABLE_GST ? 524 : 499) + BOOKING_FEE_INR,
-      amountPaise: ((ENABLE_GST ? 524 : 499) + BOOKING_FEE_INR) * 100,
-      currency: "INR",
-    },
-  },
-  {
-    id: "the-art-of-unwinding",
-    title: "The Art of Unwinding",
-    subtitle: "The Human Reset and Resonance Experience by Kuśala, with Dr Drashti Shah and Sonique Soul",
-    badge: "2-Hour Reset & Sound Bath",
-    guide: {
-      name: "Dr Drashti Shah & Sonique Soul",
-      craft: "Fascia Health & Physiotherapy · Sound Healing Resonance",
-      photo: "/images/events/dr-drashti-shah.jpg",
-    },
-    guides: [
-      {
-        name: "Dr Drashti Shah",
-        craft: "Fascia Health Specialist & Physiotherapist",
-        photo: "/images/events/dr-drashti-shah.jpg",
-      },
-      {
-        name: "Sonique Soul",
-        craft: "Sound Healers & Gong Resonance Collective",
-        photo: "/images/events/sonique-soul.jpg",
-      },
-    ],
-    description:
-      "Hours at a desk, long commutes, carrying stress in your shoulders and hips: our bodies hold on to more than we realise. Much of that tension settles deep in the pelvis and the fascia around it, quietly shaping how we stand, sit, breathe and feel.\n\nJoin Dr Drashti Shah, a fascia health specialist and physiotherapist, and the sound healers of Sonique Soul for a two-hour reset that works on two levels. First, you'll release physical tension through guided pelvic tilt work. Then you'll let your nervous system settle with a deep sound bath. You'll leave with a few simple movements to keep using at home, and the feeling of having finally switched off.",
-    schedule: {
-      date: "Saturday, 30th January 2027",
-      isoDate: "2027-01-30",
-      time: "11:00 AM – 1:00 PM",
-      duration: "2 hours",
-      venue: "The Quorum, Lower Parel, Mumbai",
-      status: "Limited Seats Available",
-    },
-    pricing: {
-      basePriceInr: 2500,
-      currency: "INR",
-    },
-    expectSections: [
-      {
-        title: "With Dr Drashti: the body",
-        items: [
-          "Why tension collects in the pelvis, hips and lower back, and how fascia plays a part",
-          "Guided pelvic tilt work to gently realign and release",
-          "Simple posture and movement cues you can use every day",
-          "Time for your questions",
-        ],
-      },
-      {
-        title: "With Sonique Soul: the resonance",
-        items: [
-          "A deep sound bath with gongs and other healing instruments",
-          "Guided rest to let the body absorb the work and the mind quieten",
-        ],
-      },
-    ],
-    whatToExpect: [
-      "Why tension collects in the pelvis, hips and lower back, and how fascia plays a part",
-      "Guided pelvic tilt work to gently realign and release",
-      "Simple posture and movement cues you can use every day",
-      "Time for your questions",
-      "A deep sound bath with gongs and other healing instruments",
-      "Guided rest to let the body absorb the work and the mind quieten",
-    ],
-    goodToKnow: [
-      "No prior experience needed.",
-      "Wear comfortable clothing you can move and lie down in.",
-      "Mats provided.",
-    ],
-    image: "/images/events/dr-drashti-shah.jpg",
-    pricingBreakdown: {
-      baseAmount: 2500,
-      gstPercentage: ENABLE_GST ? 5 : 0,
-      gstAmount: ENABLE_GST ? 125 : 0,
-      bookingFeeInr: BOOKING_FEE_INR,
-      totalAmount: (ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR,
-      amountPaise: ((ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR) * 100,
-      currency: "INR",
-    },
-  },
-  {
-    id: "breathe-release-return",
-    title: "Breathe. Release. Return.",
-    subtitle: "A guided breathwork workshop with Neelam Chheda",
-    badge: "2-Hour Breathwork Workshop",
-    guide: {
-      name: "Neelam Chheda",
-      craft: "Breathwork & Elemental Healing",
-      slug: "neelam-chheda",
-      photo: "/images/journal/neelam-chheda.jpg",
-    },
-    description:
-      "Most of us carry more than we realise: tension in the body, a mind that won’t settle, emotions we never found time to feel. Breathwork gives your body a safe, simple way to let go.\n\nJoin Neelam Chheda, a breathwork guide who works with all five elements, for a 2-hour workshop. You’ll learn the technique, then be guided through a deep breathwork journey. You’ll leave feeling lighter, calmer and more connected to yourself.",
-    schedule: {
-      date: "Sunday, 6 December 2026",
-      isoDate: "2026-12-06",
-      time: "11:00 AM – 1:00 PM",
-      duration: "2 hours",
-      venue: "Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai",
-      status: "The event is now over.",
-    },
-    pricing: {
-      basePriceInr: 2500,
-      currency: "INR",
-    },
-    whatToExpect: [
-      "A short introduction to breathwork and what may come up, such as tingling, emotion, laughter or stillness.",
-      "A step-by-step demonstration of the technique.",
-      "A guided breathwork journey with music.",
-      "Deep relaxation to bring you back gently.",
-      "A short sharing circle.",
-      "Two simple practices to take home: The 40 CCB breath (1 minute a round), and a daily solar plexus balance exercise (1 to 2 minutes).",
-    ],
-    goodToKnow: [
-      "No prior experience needed.",
-      "Wear comfortable clothes and bring a water bottle.",
-      "Eye covers are provided.",
-      "Not suitable for people who are pregnant or have epilepsy, heart conditions or recent surgery.",
-      "Please message us before booking if you're unsure about suitability.",
-    ],
-    image: "/images/journal/neelam-chheda.jpg",
-    pricingBreakdown: {
-      baseAmount: 2500,
-      gstPercentage: ENABLE_GST ? 5 : 0,
-      gstAmount: ENABLE_GST ? 125 : 0,
-      bookingFeeInr: BOOKING_FEE_INR,
-      totalAmount: (ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR,
-      amountPaise: ((ENABLE_GST ? 2625 : 2500) + BOOKING_FEE_INR) * 100,
-      currency: "INR",
-    },
-  },
-];
-
 const isEventOver = (event: StaticEvent): boolean => {
   if (/\b(over|ended|past|closed|completed)\b/i.test(event.schedule?.status || "")) {
     return true;
@@ -397,8 +104,9 @@ export default function EventsSection() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [events, setEvents] = useState<StaticEvent[]>(FALLBACK_EVENTS);
-  const [loading, setLoading] = useState(false);
+  const [events, setEvents] = useState<StaticEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [bookedEventIds, setBookedEventIds] = useState<Set<string>>(new Set());
   const [ticketsByEventId, setTicketsByEventId] = useState<Record<string, number>>({});
   const [checkingBookings, setCheckingBookings] = useState(false);
@@ -419,25 +127,25 @@ export default function EventsSection() {
   // Success Confirmation State
   const [confirmedBooking, setConfirmedBooking] = useState<EventBooking | null>(null);
 
-  useEffect(() => {
+  const loadEventsFromApi = useCallback(() => {
+    setLoading(true);
+    setLoadError(null);
     listEvents()
       .then((res) => {
-        if (res.events && res.events.length > 0) {
-          const backendById = new Map(res.events.map((evt) => [evt.id, evt]));
-          const merged = FALLBACK_EVENTS.map((fe) => backendById.get(fe.id) || fe);
-          const fallbackIds = new Set(FALLBACK_EVENTS.map((fe) => fe.id));
-          res.events.forEach((evt) => {
-            if (!fallbackIds.has(evt.id)) {
-              merged.unshift(evt);
-            }
-          });
-          setEvents(merged);
-        }
+        setEvents(res.events || []);
       })
       .catch((err) => {
-        console.warn("Using fallback static event data:", err);
+        console.error("Failed to fetch events:", err);
+        setLoadError(err?.message || "Could not load events right now.");
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
+
+  useEffect(() => {
+    loadEventsFromApi();
+  }, [loadEventsFromApi]);
 
   // Synchronize and refresh booked events from backend
   const refreshBookedEvents = useCallback(async () => {
@@ -654,12 +362,34 @@ export default function EventsSection() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {events.map((event) => {
+        {loading ? (
+          <div className="lg:col-span-12 rounded-[2.5rem] border border-border bg-card p-12 text-center shadow-soft">
+            <Loader2 className="size-6 animate-spin mx-auto text-muted-foreground mb-3" />
+            <p className="text-sm text-muted-foreground">Loading workshops &amp; events…</p>
+          </div>
+        ) : loadError ? (
+          <div className="lg:col-span-12 rounded-[2.5rem] border border-border bg-card p-12 text-center space-y-3 shadow-soft">
+            <p className="text-sm text-muted-foreground">{loadError}</p>
+            <Button variant="outline" onClick={loadEventsFromApi} className="rounded-full text-xs">
+              Try Again
+            </Button>
+          </div>
+        ) : events.length === 0 ? (
+          <div className="lg:col-span-12 rounded-[2.5rem] border border-border bg-card p-12 text-center shadow-soft">
+            <p className="font-display text-2xl text-foreground">No upcoming gatherings right now</p>
+            <p className="text-sm text-muted-foreground mt-2">
+              Check back soon for new workshops, sound immersions, and retreats.
+            </p>
+          </div>
+        ) : (
+        events.map((event) => {
+          const base = event.pricing?.basePriceInr ?? 0;
           const breakdown = event.pricingBreakdown || {
-            baseAmount: 2500,
+            baseAmount: base,
             gstPercentage: ENABLE_GST ? 5 : 0,
-            gstAmount: ENABLE_GST ? 125 : 0,
-            totalAmount: ENABLE_GST ? 2625 : 2500,
+            gstAmount: ENABLE_GST ? Math.round(base * 0.05) : 0,
+            bookingFeeInr: BOOKING_FEE_INR,
+            totalAmount: base + (ENABLE_GST ? Math.round(base * 0.05) : 0) + BOOKING_FEE_INR,
           };
           const isBooked = bookedEventIds.has(event.id);
           const isOver = isEventOver(event);
@@ -672,7 +402,7 @@ export default function EventsSection() {
               {/* Event Image & Guide Badge */}
               <div className="lg:w-5/12 relative min-h-[320px] lg:min-h-full bg-secondary/30 overflow-hidden">
                 <img
-                  src={event.image || "/images/journal/neelam-chheda.jpg"}
+                  src={event.image || "/placeholder.svg"}
                   alt={event.title}
                   className="w-full h-full object-cover object-top transform hover:scale-105 transition-transform duration-700"
                 />
@@ -844,7 +574,8 @@ export default function EventsSection() {
               </div>
             </article>
           );
-        })}
+        })
+        )}
       </div>
 
       {/* ─── 1. View Details Modal ────────────────────────────────────────── */}
