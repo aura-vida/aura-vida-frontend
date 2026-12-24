@@ -1,4 +1,5 @@
 import type { EventBooking } from "@/lib/eventsApi";
+import type { Review } from "@/lib/reviewsApi";
 import { api, ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from "@/lib/api";
 
 export const AUTH_USER_KEY = "aura_auth_user";
@@ -267,7 +268,30 @@ export const getGuestBookings = (token?: string) => {
   if (!guestToken) {
     return Promise.reject(new Error("Guest verification required. Please verify your email."));
   }
-  return api<{ email: string; isGuestAccount: boolean; bookings: GuestBooking[]; eventBookings?: EventBooking[] }>("/api/guest/bookings", {
+  return api<{
+    email: string;
+    isGuestAccount: boolean;
+    bookings: GuestBooking[];
+    eventBookings?: EventBooking[];
+    reviewsByBooking?: Record<string, Review>;
+  }>("/api/guest/bookings", {
+    headers: {
+      "X-Guest-Token": guestToken,
+    },
+  });
+};
+
+export const submitGuestReview = (
+  payload: { booking_id: string; practitioner_id?: string; rating: number; comment?: string },
+  token?: string
+) => {
+  const guestToken = token || loadStoredGuestSession()?.guestToken;
+  if (!guestToken) {
+    return Promise.reject(new Error("Guest verification required. Please verify your email."));
+  }
+  return api<{ message: string; data: Review }>("/api/guest/reviews", {
+    method: "POST",
+    body: payload,
     headers: {
       "X-Guest-Token": guestToken,
     },

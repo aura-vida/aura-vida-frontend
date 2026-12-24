@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Nav from "@/components/aura/Nav";
 import Footer from "@/components/aura/Footer";
 import { Button } from "@/components/ui/button";
@@ -102,6 +102,8 @@ const Account = () => {
   const { user, profile, loading, signOut } = useAuth();
   const { services } = useServices();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const reviewBookingParam = searchParams.get("reviewBooking");
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [fetching, setFetching] = useState(true);
   const [craftBySlug, setCraftBySlug] = useState<Record<string, string>>({});
@@ -297,6 +299,22 @@ const Account = () => {
     window.addEventListener("aura:booking-confirmed", handleBookingConfirmed);
     return () => window.removeEventListener("aura:booking-confirmed", handleBookingConfirmed);
   }, [user]);
+
+  useEffect(() => {
+    if (!reviewBookingParam || fetching || bookings.length === 0) return;
+    const target = bookings.find((b) => b.id === reviewBookingParam);
+    if (!target) return;
+    const scheduledStart = target.scheduled_at ? new Date(target.scheduled_at).getTime() : 0;
+    const isTargetCompleted =
+      target.status === "completed" ||
+      (target.status === "confirmed" && scheduledStart > 0 && Date.now() > scheduledStart + 75 * 60 * 1000);
+    if (isTargetCompleted && !myReviews[target.id]) {
+      openReviewDialog(target);
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete("reviewBooking");
+    setSearchParams(next, { replace: true });
+  }, [reviewBookingParam, fetching, bookings, myReviews, searchParams, setSearchParams]);
 
   useEffect(() => {
     listPractitioners({ limit: 10 })

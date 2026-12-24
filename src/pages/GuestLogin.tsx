@@ -6,19 +6,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useToast } from "@/hooks/use-toast";
 import { SessionJoinButton } from "@/components/aura/SessionJoinButton";
 import { getWhatsappLink } from "@/lib/whatsapp";
+import { cn } from "@/lib/utils";
 import {
   clearGuestSession,
   getGuestBookings,
   loadStoredGuestSession,
   persistGuestSession,
   sendGuestCode,
+  submitGuestReview,
   verifyGuestAccess,
   type GuestBooking,
 } from "@/lib/authApi";
+import type { Review } from "@/lib/reviewsApi";
 import { listEvents, type EventBooking, type StaticEvent } from "@/lib/eventsApi";
 import {
   Calendar,
@@ -28,6 +40,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Star,
   Ticket,
   UserPlus,
   Users,
@@ -64,6 +77,7 @@ const GuestLogin = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const emailParam = (searchParams.get("email") || "").trim().toLowerCase();
   const tokenParam = (searchParams.get("token") || "").trim();
+  const reviewBookingParam = (searchParams.get("reviewBooking") || "").trim();
 
   const [step, setStep] = useState<GuestStep>(tokenParam && emailParam ? "magic" : "email");
   const [email, setEmail] = useState(emailParam);
@@ -75,40 +89,13 @@ const GuestLogin = () => {
   const [isGuestAccount, setIsGuestAccount] = useState(true);
   const [bookings, setBookings] = useState<GuestBooking[]>([]);
   const [eventBookings, setEventBookings] = useState<EventBooking[]>([]);
-  const [eventsById, setEventsById] = useState<Record<string, StaticEvent["schedule"]>>({
-    "the-gut-feeling": {
-      date: "Sunday, 17th January 2027",
-      isoDate: "2027-01-17",
-      time: "11:00 AM – 12:30 PM, followed by a Sattvic lunch",
-      duration: "90 minutes + Sattvic lunch",
-      venue: "Aum Wellness, Worli, Mumbai",
-      status: "Limited Seats Available",
-    },
-    "read-the-cards-trust-yourself": {
-      date: "Wednesday, 27th January 2027",
-      isoDate: "2027-01-27",
-      time: "7:00 PM – 8:00 PM",
-      duration: "60 minutes",
-      venue: "Online",
-      status: "Limited Seats Available",
-    },
-    "the-art-of-unwinding": {
-      date: "Saturday, 30th January 2027",
-      isoDate: "2027-01-30",
-      time: "11:00 AM – 1:00 PM",
-      duration: "2 hours",
-      venue: "The Quorum, Lower Parel, Mumbai",
-      status: "Limited Seats Available",
-    },
-    "breathe-release-return": {
-      date: "Sunday, 6 December 2026",
-      isoDate: "2026-12-06",
-      time: "11:00 AM – 1:00 PM",
-      duration: "2 hours",
-      venue: "Eclipse Wellbeing – Yoga Studio, Santacruz (West), Mumbai",
-      status: "The event is now over.",
-    },
-  });
+  const [reviewsByBooking, setReviewsByBooking] = useState<Record<string, Review>>({});
+  const [reviewTarget, setReviewTarget] = useState<GuestBooking | null>(null);
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewHoverRating, setReviewHoverRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [eventsById, setEventsById] = useState<Record<string, StaticEvent["schedule"]>>({});
   const [magicFailed, setMagicFailed] = useState(false);
   const [queryOpen, setQueryOpen] = useState(false);
 
@@ -144,6 +131,7 @@ const GuestLogin = () => {
       setIsGuestAccount(res.isGuestAccount);
       setBookings(res.bookings || []);
       setEventBookings(res.eventBookings || []);
+      setReviewsByBooking(res.reviewsByBooking || {});
       setStep("bookings");
       return true;
     } catch {
@@ -167,6 +155,54 @@ const GuestLogin = () => {
       fetchBookingsWithToken(stored.guestToken, stored.email);
     }
   }, [tokenParam, emailParam, fetchBookingsWithToken]);
+
+  useEffect(() => {
+    if (step !== "bookings" || !reviewBookingParam || bookings.length === 0) return;
+    const target = bookings.find((b) => b.id === reviewBookingParam);
+    if (target && target.status === "completed" && !reviewsByBooking[target.id]) {
+      setReviewTarget(target);
+      setReviewRating(0);
+      setReviewHoverRating(0);
+      setReviewComment("");
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete("reviewBooking");
+    setSearchParams(next, { replace: true });
+  }, [step, reviewBookingParam, bookings, reviewsByBooking, searchParams, setSearchParams]);
+
+  const handleSubmitGuestReview = async () => {
+    if (!reviewTarget || reviewRating === 0) {
+      toast({
+        title: "Rating required",
+        description: "Please select a star rating (1–5 stars).",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      const res = await submitGuestReview({
+        booking_id: reviewTarget.id,
+        rating: reviewRating,
+        comment: reviewComment.trim() || undefined,
+      });
+      setReviewsByBooking((prev) => ({ ...prev, [reviewTarget.id]: res.data }));
+      window.dispatchEvent(new CustomEvent("aura:review-submitted", { detail: { review: res.data } }));
+      toast({
+        title: "Thank you for your feedback!",
+        description: "Your review has been saved.",
+      });
+      setReviewTarget(null);
+    } catch (err: any) {
+      toast({
+        title: "Could not submit feedback",
+        description: err?.message || "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   const handleSendCode = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -490,6 +526,56 @@ const GuestLogin = () => {
                           </span>
                         </div>
                       </div>
+
+                      {b.status === "completed" && (
+                        <div className="pt-4 border-t border-border">
+                          {reviewsByBooking[b.id] ? (
+                            <div className="space-y-2">
+                              <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-0.5">
+                                  {[1, 2, 3, 4, 5].map((n) => (
+                                    <Star
+                                      key={n}
+                                      className={cn(
+                                        "size-4",
+                                        n <= reviewsByBooking[b.id].rating ? "fill-accent text-accent" : "text-muted-foreground/30"
+                                      )}
+                                    />
+                                  ))}
+                                </div>
+                                <span className="text-xs font-semibold text-foreground">
+                                  You rated this session · {reviewsByBooking[b.id].rating}.0
+                                </span>
+                              </div>
+                              {reviewsByBooking[b.id].comment && (
+                                <div className="p-3 rounded-2xl bg-secondary/40 border border-border/70 text-xs text-foreground/90 italic">
+                                  "{reviewsByBooking[b.id].comment}"
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-between gap-3 flex-wrap">
+                              <span className="text-xs text-muted-foreground">
+                                How was your session with {b.practitioner_name || "your guide"}?
+                              </span>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setReviewTarget(b);
+                                  setReviewRating(0);
+                                  setReviewHoverRating(0);
+                                  setReviewComment("");
+                                }}
+                                className="rounded-full h-9 px-4 text-xs font-medium border-accent/40 hover:bg-accent/10"
+                              >
+                                <Star className="size-3.5 mr-1.5 fill-accent text-accent" />
+                                Share your feedback
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </article>
                   );
                 })}
@@ -629,6 +715,70 @@ const GuestLogin = () => {
           </section>
         )}
       </div>
+
+      <Dialog open={Boolean(reviewTarget)} onOpenChange={(open) => !open && setReviewTarget(null)}>
+        <DialogContent className="max-w-md rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">Rate your session</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground pt-1">
+              with <strong>{reviewTarget?.practitioner_name || "your guide"}</strong>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-5 py-2">
+            <div className="flex flex-col items-center justify-center gap-2">
+              <div className="flex items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setReviewRating(n)}
+                    onMouseEnter={() => setReviewHoverRating(n)}
+                    onMouseLeave={() => setReviewHoverRating(0)}
+                    className="p-1 focus:outline-none hover:scale-110 transition-transform"
+                    aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                  >
+                    <Star
+                      className={cn(
+                        "size-8 transition-colors",
+                        n <= (reviewHoverRating || reviewRating) ? "fill-accent text-accent" : "text-muted-foreground/30"
+                      )}
+                    />
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs font-medium text-accent">
+                {(reviewHoverRating || reviewRating) > 0
+                  ? `${reviewHoverRating || reviewRating} of 5 Stars`
+                  : "Tap a star to rate (Required)"}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="guest-review-comment">Share your experience (optional)</Label>
+              <Textarea
+                id="guest-review-comment"
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder="What stood out about your session? (Optional)"
+                className="min-h-[100px] rounded-xl"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setReviewTarget(null)} className="rounded-full h-11">
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmitGuestReview}
+              disabled={reviewRating === 0 || submittingReview}
+              className="rounded-full h-11 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            >
+              {submittingReview ? "Submitting…" : "Submit Feedback"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <RaiseQueryDialog
         open={queryOpen}
