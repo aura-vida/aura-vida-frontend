@@ -27,6 +27,7 @@ const Footer = () => (
               { label: "About", href: "/#about" },
               { label: "Trust & safety", href: "/values" },
               { label: "Privacy policy", href: "/privacy-policy" },
+              { label: "Terms & refund policy", href: "/terms" },
               { label: "Journal", href: "/journal" },
               { label: "Raise a query", href: "/contact" },
             ]
@@ -52,7 +53,7 @@ const Footer = () => (
         <div>© {new Date().getFullYear()} Kuśala. Wellness simplified.</div>
         <div className="flex gap-6">
           <Link to="/privacy-policy" className="hover:text-foreground transition-colors">Privacy</Link>
-          <a href="#" className="hover:text-foreground transition-colors">Terms</a>
+          <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
           <a href="#" className="hover:text-foreground transition-colors">Cookies</a>
         </div>
       </div>

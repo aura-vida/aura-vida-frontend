@@ -20,6 +20,31 @@ import { listPractitioners, type Practitioner } from "@/lib/practitionersApi";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
+const ARTICLE_PRESENTATION_META: Record<
+  string,
+  {
+    subtitle?: string;
+    metaTitle?: string;
+    metaDescription?: string;
+    imageAlt?: string;
+    readTimeMinutes?: number;
+    ctaHeading?: string;
+    ctaText?: string;
+  }
+> = {
+  "sonam-chopra-thetahealing-feeling-stuck": {
+    subtitle: "Sonam Chopra on ThetaHealing, the beliefs we never chose, and a 10-minute ritual for anxious days",
+    metaTitle: "ThetaHealing and Feeling Stuck: In Conversation with Sonam Chopra · Kuśala",
+    metaDescription:
+      "Emotional wellness coach Sonam Chopra explains ThetaHealing, how limiting beliefs keep us stuck, and a simple 10-minute ritual for anxious days.",
+    imageAlt: "Sonam Chopra, emotional wellness coach and ThetaHealing practitioner",
+    readTimeMinutes: 5,
+    ctaHeading: "Ready to put the weight down?",
+    ctaText:
+      "Book a ThetaHealing or emotional wellness session with Sonam Chopra, online or in person, on Kuśala.",
+  },
+};
+
 export default function ArticleDetail() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -93,7 +118,20 @@ export default function ArticleDetail() {
     }
   };
 
-  const readingTime = blog?.content
+  const articleMeta = blog?.slug ? ARTICLE_PRESENTATION_META[blog.slug] : undefined;
+
+  useEffect(() => {
+    if (!blog) return;
+    document.title = articleMeta?.metaTitle || `${blog.title} · Kuśala Journal`;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && (articleMeta?.metaDescription || blog.excerpt)) {
+      metaDesc.setAttribute("content", articleMeta?.metaDescription || blog.excerpt || "");
+    }
+  }, [blog, articleMeta]);
+
+  const readingTime = articleMeta?.readTimeMinutes
+    ? articleMeta.readTimeMinutes
+    : blog?.content
     ? Math.max(1, Math.round(blog.content.split(/\s+/).length / 200))
     : 3;
 
@@ -176,15 +214,21 @@ export default function ArticleDetail() {
         </div>
 
         {/* Title */}
-        <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] leading-[1.15] tracking-tight mb-8 text-balance text-foreground">
+        <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] leading-[1.15] tracking-tight mb-6 text-balance text-foreground">
           {blog.title}
         </h1>
 
-        {/* Excerpt */}
-        {blog.excerpt && (
-          <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed mb-8 border-l-2 border-accent/40 pl-5 italic">
-            "{blog.excerpt}"
+        {/* Subtitle or Excerpt */}
+        {articleMeta?.subtitle ? (
+          <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed mb-8 italic">
+            {articleMeta.subtitle}
           </p>
+        ) : (
+          blog.excerpt && (
+            <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed mb-8 border-l-2 border-accent/40 pl-5 italic">
+              "{blog.excerpt}"
+            </p>
+          )
         )}
 
         {/* Author Byline Bar */}
@@ -194,7 +238,7 @@ export default function ArticleDetail() {
               <img
                 src={author.image_url}
                 alt={author.name}
-                className="size-12 rounded-full object-cover border border-border"
+                className="size-12 rounded-full object-cover object-top border border-border"
               />
             ) : (
               <div className="size-12 rounded-full bg-secondary text-foreground font-display font-medium flex items-center justify-center border border-border">
@@ -234,11 +278,11 @@ export default function ArticleDetail() {
 
         {/* Featured Cover Image */}
         {blog.featured_image && (
-          <div className="rounded-[2rem] overflow-hidden mb-12 border border-border shadow-soft bg-secondary/30 flex justify-center items-center p-2 sm:p-4">
+          <div className="rounded-[2rem] overflow-hidden mb-12 border border-border shadow-soft bg-secondary/30">
             <img
               src={blog.featured_image}
-              alt={blog.title}
-              className="max-h-[640px] w-auto max-w-full rounded-2xl object-contain shadow-xs"
+              alt={articleMeta?.imageAlt || blog.title}
+              className="w-full max-h-[580px] object-cover object-top"
             />
           </div>
         )}
@@ -324,19 +368,19 @@ export default function ArticleDetail() {
               {author.image_url && (
                 <img
                   src={author.image_url}
-                  alt={author.name}
-                  className="size-24 sm:size-28 rounded-2xl object-cover shrink-0 border border-border"
+                  alt={articleMeta?.imageAlt || author.name}
+                  className="size-24 sm:size-28 rounded-2xl object-cover object-top shrink-0 border border-border"
                 />
               )}
               <div className="flex-1 text-center sm:text-left">
                 <span className="text-[11px] uppercase tracking-[0.2em] text-accent font-medium">
-                  Author & Practitioner
+                  Author &amp; Practitioner
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl mt-1 text-foreground">
-                  Experience this healing with {author.name}
+                  {articleMeta?.ctaHeading || `Experience this healing with ${author.name}`}
                 </h3>
                 <p className="text-sm text-muted-foreground mt-2 leading-relaxed max-w-xl">
-                  {author.bio?.slice(0, 160)}…
+                  {articleMeta?.ctaText || `${author.bio?.slice(0, 160)}…`}
                 </p>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-6">
                   <div>
@@ -348,11 +392,7 @@ export default function ArticleDetail() {
                   </div>
                   {author.bookable ? (
                     <Button asChild className="rounded-full h-11 px-7 bg-primary text-primary-foreground hover:bg-primary/90 ml-auto">
-                      <Link to={
-                        user
-                          ? `/book?practitioner=${author.slug}`
-                          : `/auth?view=signup&redirect=${encodeURIComponent(`/book?practitioner=${author.slug}`)}`
-                      }>
+                      <Link to={`/book?practitioner=${author.slug}`}>
                         Book a session with {author.name.split(" ")[0]}
                       </Link>
                     </Button>
@@ -365,6 +405,11 @@ export default function ArticleDetail() {
               </div>
             </div>
           </div>
+        )}
+        {author && (
+          <p className="mt-4 text-xs text-muted-foreground text-center italic">
+            Kuśala Journal features conversations with the guides on our platform. Sessions are for wellness and personal growth and are not a substitute for medical or mental health care.
+          </p>
         )}
       </article>
 
