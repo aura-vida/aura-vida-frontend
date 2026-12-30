@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Nav from "@/components/aura/Nav";
 import Footer from "@/components/aura/Footer";
 import { Badge } from "@/components/ui/badge";
-import { ShieldCheck, Mail, Phone, Calendar, ChevronRight } from "lucide-react";
+import { ShieldCheck, Mail, Calendar, ChevronRight } from "lucide-react";
 
 export default function PrivacyPolicy() {
   useEffect(() => {
@@ -65,13 +65,6 @@ export default function PrivacyPolicy() {
               >
                 <Mail className="size-3.5 text-accent" />
                 sahil.dhanani@kusala.in
-              </a>
-              <a
-                href="tel:+919819777244"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
-              >
-                <Phone className="size-3.5 text-accent" />
-                +91 98197 77244
               </a>
             </div>
             <p>
